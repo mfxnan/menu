@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T13:12:29.063192+00:00",
+  "updated_at": "2026-12-01T13:16:11.308402+00:00",
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
@@ -136,8 +136,8 @@
       "image_url": "img/bucket4.webp",
       "search_terms": "ayam utuh sambal geprek hot cheese level  bucket",
       "active": true,
-      "sort_order": 100,
-      "updated_at": "2026-10-19T05:41:58.03+00:00"
+      "sort_order": 5440,
+      "updated_at": "2026-12-01T13:16:11.308402+00:00"
     },
     {
       "id": "4e0c2151-70c6-44bc-b887-cb5912978bf6",
@@ -232,8 +232,8 @@
       "image_url": "img/bucket3.webp",
       "search_terms": "bucket 3 ayam utuh original",
       "active": true,
-      "sort_order": 100,
-      "updated_at": "2026-10-19T05:42:12.595+00:00"
+      "sort_order": 5430,
+      "updated_at": "2026-12-01T13:16:11.308402+00:00"
     },
     {
       "id": "8d222b2d-2d8a-4ef1-8b4a-550ae396ffd1",
