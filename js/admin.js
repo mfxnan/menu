@@ -1,5 +1,5 @@
 (() => {
-    const DATA_URL = 'data/menus.json';
+    const DATA_URL = 'data/menu.json';
     const DRAFT_STORAGE_KEY = 'rc-ks-tubun-menus-draft-v1';
 
     const DEFAULT_CATEGORY_ORDER = [
@@ -290,7 +290,7 @@
                     item.price = nextPrice;
                     item.updated_at = new Date().toISOString();
                     persistDraft(true);
-                    msg('syncStatus', `Harga "${item.name}" diubah menjadi ${fmt(nextPrice)}. Jangan lupa klik Unduh menus.json setelah selesai.`);
+                    msg('syncStatus', `Harga "${item.name}" diubah menjadi ${fmt(nextPrice)}. Jangan lupa klik Unduh menu.json setelah selesai.`);
                 }
             });
             priceWrap.append(priceInput);
@@ -418,7 +418,7 @@
         refreshCategoryControls();
         renderList();
         clearForm();
-        msg('syncStatus', `Perubahan "${payload.name}" masuk draft. Klik Unduh menus.json jika sudah selesai.`);
+        msg('syncStatus', `Perubahan "${payload.name}" masuk draft. Klik Unduh menu.json jika sudah selesai.`);
     }
 
     function toggleActive(item) {
@@ -470,8 +470,8 @@
         }
 
         persistDraft(true);
-        msg('outletStatus', 'Info outlet & link tombol kontak diterapkan ke draft. Klik Unduh menus.json untuk menerbitkan.');
-        msg('syncStatus', 'Info outlet diperbarui di draft. Klik Unduh menus.json untuk menyimpan file.');
+        msg('outletStatus', 'Info outlet & link tombol kontak diterapkan ke draft. Klik Unduh menu.json untuk menerbitkan.');
+        msg('syncStatus', 'Info outlet diperbarui di draft. Klik Unduh menu.json untuk menyimpan file.');
     }
 
     function downloadJson() {
@@ -479,7 +479,7 @@
         const blob = new Blob([JSON.stringify(state, null, 2) + '\n'], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'menus.json';
+        a.download = 'menu.json';
         a.click();
         URL.revokeObjectURL(a.href);
         dirtyCount = 0;
@@ -489,7 +489,7 @@
         } catch {
             // Ignore
         }
-        msg('syncStatus', 'File menus.json berhasil diunduh! Unggah ke folder data/menus.json di GitHub untuk menerbitkan perubahan.');
+        msg('syncStatus', 'File menu.json berhasil diunduh! Unggah ke folder data/menu.json di GitHub untuk menerbitkan perubahan.');
     }
 
     function handleImport(event) {
@@ -532,7 +532,7 @@
             }
         }
 
-        msg('syncStatus', 'Memuat data terbaru dari data/menus.json...');
+        msg('syncStatus', 'Memuat data terbaru dari data/menu.json...');
         try {
             const res = await fetch(DATA_URL, { cache: 'no-cache' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -542,9 +542,9 @@
             fillOutletForm();
             refreshCategoryControls();
             renderList();
-            msg('syncStatus', `Berhasil memuat ${state.menus.length} menu dari data/menus.json.`);
+            msg('syncStatus', `Berhasil memuat ${state.menus.length} menu dari data/menu.json.`);
         } catch (error) {
-            msg('syncStatus', `Gagal membaca data/menus.json (${error.message}). Kamu tetap bisa memakai tombol "Impor JSON" untuk membuka file lokal.`);
+            msg('syncStatus', `Gagal membaca data/menu.json (${error.message}). Kamu tetap bisa memakai tombol "Impor JSON" untuk membuka file lokal.`);
             fillOutletForm();
             refreshCategoryControls();
             renderList();

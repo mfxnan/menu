@@ -1,11 +1,11 @@
 # Menu Rocket Chicken KS Tubun (Statis)
 
-Website **daftar menu dan harga online** yang 100% statis untuk Rocket Chicken outlet KS Tubun, Rejasari, Purwokerto. Data menu, harga, dan link kontak (WhatsApp, Google Maps, dan media sosial) disimpan di satu file JSON ([`data/menus.json`](data/menus.json)), sehingga dapat di-hosting gratis tanpa backend dan tanpa risiko database auto-pause di **Cloudflare Pages** maupun **GitHub Pages**.
+Website **daftar menu dan harga online** yang 100% statis untuk Rocket Chicken outlet KS Tubun, Rejasari, Purwokerto. Data menu, harga, dan link kontak (WhatsApp, Google Maps, dan media sosial) disimpan di satu file JSON ([`data/menu.json`](data/menu.json)), sehingga dapat di-hosting gratis tanpa backend dan tanpa risiko database auto-pause di **Cloudflare Pages** maupun **GitHub Pages**.
 
 ## Fitur
 
 ### Katalog Publik (`index.html`)
-- Memuat daftar menu aktif dan info outlet langsung dari `data/menus.json`.
+- Memuat daftar menu aktif dan info outlet langsung dari `data/menu.json`.
 - Navigasi kategori dengan carousel responsif (Splide) dan urutan kategori yang diatur dari JSON.
 - **Pencarian lintas semua kategori** berdasarkan nama, deskripsi, kategori, dan kata pencarian tambahan.
 - Tombol cepat ke **WhatsApp**, **Google Maps**, serta **Instagram / TikTok / Facebook** (tombol medsos yang dikosongkan otomatis tersembunyi).
@@ -17,7 +17,7 @@ Website **daftar menu dan harga online** yang 100% statis untuk Rocket Chicken o
 - Tambah, edit, aktif/nonaktifkan, atau hapus menu lengkap dengan pratinjau gambar lokal/URL.
 - Edit **Info Outlet & Link Tombol Kontak** (WhatsApp, Google Maps, Instagram, TikTok, Facebook, alamat, jam buka).
 - Draft perubahan otomatis tersimpan di `localStorage` browser selama belum diunduh.
-- Mendukung **Unduh `menus.json`** dan **Impor JSON** (kompatibel juga dengan format backup JSON Supabase lama).
+- Mendukung **Unduh `menu.json`** dan **Impor JSON** (kompatibel juga dengan format backup JSON Supabase lama).
 
 ## Struktur Proyek
 
@@ -26,13 +26,13 @@ Website **daftar menu dan harga online** yang 100% statis untuk Rocket Chicken o
 ├── index.html          # Halaman daftar menu & harga publik
 ├── admin.html          # Panel editor harga & info outlet (ekspor JSON)
 ├── data/
-│   └── menus.json      # Database statis menu, harga, dan link outlet
+│   └── menu.json       # Database statis menu, harga, dan link outlet
 ├── css/
 │   ├── style.css       # Gaya katalog publik
 │   └── admin.css       # Gaya panel editor admin
 ├── js/
 │   ├── app.js          # Render katalog, pencarian, dan link outlet dari JSON
-│   └── admin.js        # Editor JSON lokal + impor/ekspor menus.json
+│   └── admin.js        # Editor JSON lokal + impor/ekspor menu.json
 └── img/                # Aset gambar lokal teroptimasi (WebP, logo.png, og-image.jpg)
 ```
 
@@ -40,8 +40,8 @@ Website **daftar menu dan harga online** yang 100% statis untuk Rocket Chicken o
 
 1. Buka halaman `admin.html` (bisa dari URL situs publik seperti `/admin.html`, atau secara lokal).
 2. Ubah harga langsung di kolom **Harga cepat (Rp)**, tambah/edit menu, atau perbarui link WhatsApp / Maps / medsos di bagian **Info Outlet**.
-3. Klik tombol **Unduh menus.json**.
-4. Buka repositori GitHub kamu → masuk ke folder `data/` → klik **Add file → Upload files** → unggah file `menus.json` yang baru diunduh → klik **Commit changes**.
+3. Klik tombol **Unduh menu.json**.
+4. Buka repositori GitHub kamu → masuk ke folder `data/` → klik **Add file → Upload files** → unggah file `menu.json` yang baru diunduh → klik **Commit changes**.
 5. GitHub Pages atau Cloudflare Pages akan otomatis men-deploy perubahan dalam ±30 detik.
 
 ## Cara Deploy Gratis

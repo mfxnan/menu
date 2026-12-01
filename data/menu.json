@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-24T13:13:49.984933+00:00",
+  "updated_at": "2026-12-01T12:51:56.283988+00:00",
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
@@ -96,24 +96,24 @@
       "name": "Paha Bawah Geprek Terasi",
       "category": "Paket Geprek Terasi",
       "description": "Paha Bawah Geprek dengan Sambal Terasi",
-      "price": 14000,
+      "price": 13000,
       "image_url": "img/paha-bawah-terasi.webp",
       "search_terms": "Paha Bawah Geprek Terasi",
       "active": true,
       "sort_order": 100,
-      "updated_at": "2026-10-16T08:46:32.554+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "23455002-e545-4cea-950f-a2d67b0f77f0",
       "name": "Paha Bawah Geprek Matah",
       "category": "Paket Geprek Matah",
       "description": "Paha Bawah Geprek dengan sambal Matah",
-      "price": 14000,
+      "price": 13000,
       "image_url": "img/paha-bawah-matah.webp",
       "search_terms": "Paha Bawah Geprek sambal Matah",
       "active": true,
       "sort_order": 100,
-      "updated_at": "2026-10-16T08:42:53.358+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "278ecb3b-eae6-4eaa-9e03-51c1143bbc4b",
@@ -144,12 +144,12 @@
       "name": "Paha Bawah Geprek Sambal Kosek",
       "category": "Paket Geprek Kosek",
       "description": "Paha Bawah Geprek  Dengan Sambal Kosek tanpa nasi tanpa minum",
-      "price": 14000,
+      "price": 13000,
       "image_url": "img/paha-bawah-kosek.webp",
       "search_terms": "",
       "active": true,
       "sort_order": 100,
-      "updated_at": "2026-10-16T08:35:35.598+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "51932cab-853c-487e-a905-0c540e4e0f49",
@@ -168,12 +168,12 @@
       "name": "Sayap Geprek Sambal Kosek",
       "category": "Paket Geprek Kosek",
       "description": "Sayap geprek dengan sambal kosek tanpa nasi tanpa minum",
-      "price": 13000,
+      "price": 12000,
       "image_url": "img/sayap-kosek.webp",
       "search_terms": "sayap geprek",
       "active": true,
       "sort_order": 100,
-      "updated_at": "2026-10-16T08:35:53.376+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "6e67c24d-ab38-48cc-ae31-33c36a3a1071",
@@ -204,24 +204,24 @@
       "name": "Sayap Geprek Matah",
       "category": "Paket Geprek Matah",
       "description": "Sayap Geprek Dengan Sambal Matah",
-      "price": 13000,
+      "price": 12000,
       "image_url": "img/sayap-matah.webp",
       "search_terms": "Sayap Geprek Dengan Sambal Matah",
       "active": true,
       "sort_order": 100,
-      "updated_at": "2026-10-16T08:41:36.235+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "cacd4c31-578e-4158-9913-ad6437523cca",
       "name": "Sayap Geprek Terasi",
       "category": "Paket Geprek Terasi",
       "description": "Sayap Geprek Dengan Sambal Terasi",
-      "price": 13000,
+      "price": 12000,
       "image_url": "img/sayap-terasi.webp",
       "search_terms": "Sayap Geprek sambal Terasi",
       "active": true,
       "sort_order": 100,
-      "updated_at": "2026-10-16T08:45:43.134+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "cf3e1c96-8884-419f-b180-8c170f41a0cb",
@@ -336,12 +336,12 @@
       "name": "Segar 2",
       "category": "Paket Segar",
       "description": "Chicken steak + nasi + es teh",
-      "price": 20000,
+      "price": 21000,
       "image_url": "img/segar2.webp",
       "search_terms": "paket segar 2 steak ayam es teh",
       "active": true,
       "sort_order": 2190,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "34f2e8f3-c65e-49f5-8a40-40b7e8c8404a",
@@ -360,12 +360,12 @@
       "name": "Segar 4",
       "category": "Paket Segar",
       "description": "Paha bawah + nasi + es teh",
-      "price": 16000,
+      "price": 17000,
       "image_url": "img/segar4.webp",
       "search_terms": "paket segar 4 paha bawah nasi es teh",
       "active": true,
       "sort_order": 2210,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "c74ca6f3-2b8a-48e5-995b-44876e8f4b8e",
@@ -384,24 +384,24 @@
       "name": "Segar 6",
       "category": "Paket Segar",
       "description": "Chicken strips 3 pcs + nasi + es teh",
-      "price": 18000,
+      "price": 19000,
       "image_url": "img/segar6.webp",
       "search_terms": "paket segar 6 chicken strips ayam nasi es teh",
       "active": true,
       "sort_order": 2230,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "6ceb77c9-315b-44ce-86ea-2a4b14cd05df",
       "name": "Segar 7",
       "category": "Paket Segar",
       "description": "Dada/paha atas + nasi + es teh",
-      "price": 20000,
+      "price": 21000,
       "image_url": "img/segar7.webp",
       "search_terms": "paket segar 7 dada paha atas nasi es teh",
       "active": true,
       "sort_order": 2240,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "0f7233c1-c055-41b0-8700-8846a4e0a760",
@@ -600,24 +600,24 @@
       "name": "Bucket 1",
       "category": "Paket Bucket",
       "description": "4 pcs dada/paha atas + 4 pcs sayap/paha bawah",
-      "price": 85000,
+      "price": 90000,
       "image_url": "img/bucket1.webp",
       "search_terms": "bucket ayam 1 dada paha atas sayap  paha bawah",
       "active": true,
       "sort_order": 5410,
-      "updated_at": "2026-10-19T05:42:37.908+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "63ce00a8-81a8-43e2-9fb0-4254d48c7663",
       "name": "Bucket 2",
       "category": "Paket Bucket",
       "description": "4 pcs dada/paha atas + 4 pcs sayap/paha bawah + 9 chicken strips",
-      "price": 115000,
+      "price": 120000,
       "image_url": "img/bucket2.webp",
       "search_terms": "bucket ayam 2 dada paha atas sayap paha  bawah chicken strips",
       "active": true,
       "sort_order": 5420,
-      "updated_at": "2026-10-19T05:42:26.33+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "7039d245-147d-4023-8c12-10617c7a45e2",
@@ -684,36 +684,36 @@
       "name": "Rocket 2",
       "category": "Paket Rocket",
       "description": "Chicken steak + nasi + Nestea",
-      "price": 21000,
+      "price": 22000,
       "image_url": "img/rocket-12.webp",
       "search_terms": "paket rocket 2 steak ayam nasi teh",
       "active": true,
       "sort_order": 7480,
-      "updated_at": "2026-10-16T11:55:54.165+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "f08dad7f-9e23-42f2-8341-18877a9e0748",
       "name": "Rocket 3",
       "category": "Paket Rocket",
       "description": "Chicken burger + Nestea",
-      "price": 18000,
+      "price": 19000,
       "image_url": "img/rocket-3.webp",
       "search_terms": "paket rocket 3 burger ayam teh",
       "active": true,
       "sort_order": 7490,
-      "updated_at": "2026-10-16T11:49:48.754+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "a9094611-30c3-4a25-81f4-354d6b13069a",
       "name": "Rocket 4",
       "category": "Paket Rocket",
       "description": "Paha bawah + nasi + Nestea",
-      "price": 17000,
+      "price": 18000,
       "image_url": "img/rocket-4.webp",
       "search_terms": "paket rocket 4 paha bawah nasi teh",
       "active": true,
       "sort_order": 7500,
-      "updated_at": "2026-10-16T11:51:26.982+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "236bf2e4-b4de-40e1-b1cc-df961a61d51f",
@@ -744,12 +744,12 @@
       "name": "Rocket 7",
       "category": "Paket Rocket",
       "description": "Dada/paha atas + nasi + Nestea",
-      "price": 21000,
+      "price": 22000,
       "image_url": "img/rocket-15.webp",
       "search_terms": "paket rocket 7 dada paha atas nasi teh",
       "active": true,
       "sort_order": 7530,
-      "updated_at": "2026-10-16T11:57:17.105+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "c5ad660a-cca6-40c9-a0e9-857badd72c41",
@@ -768,36 +768,36 @@
       "name": "Sehat 2",
       "category": "Paket Sehat",
       "description": "Chicken burger + Milo",
-      "price": 19000,
+      "price": 20000,
       "image_url": "img/sehat2.webp",
       "search_terms": "paket sehat 2 burger ayam milo",
       "active": true,
       "sort_order": 8550,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "065d530c-07fd-45fd-86fe-bba99068ffb4",
       "name": "Sehat 3",
       "category": "Paket Sehat",
       "description": "Dada/paha atas + nasi + Milo",
-      "price": 21000,
+      "price": 23000,
       "image_url": "img/sehat3.webp",
       "search_terms": "paket sehat 3 dada paha atas nasi milo",
       "active": true,
       "sort_order": 8560,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "2502686f-cc03-4be4-95b9-727f15c06cf4",
       "name": "Sehat 4",
       "category": "Paket Sehat",
       "description": "Chicken strips 3 pcs + nasi + Milo",
-      "price": 20000,
+      "price": 21000,
       "image_url": "img/sehat4.webp",
       "search_terms": "paket sehat 4 chicken strips ayam nasi milo",
       "active": true,
       "sort_order": 8570,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "f61f67c7-e9ae-45c3-8ff4-91d34cfb781d",
@@ -840,24 +840,24 @@
       "name": "Roma 4",
       "category": "Paket Roma",
       "description": "Dada/paha atas + nasi + teh botol",
-      "price": 21000,
+      "price": 22000,
       "image_url": "img/roma4.webp",
       "search_terms": "paket roma 4 dada paha atas nasi teh botol",
       "active": true,
       "sort_order": 9610,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "e16ed431-6c96-433b-ac19-3316f72690c5",
       "name": "Roma 5",
       "category": "Paket Roma",
       "description": "Chicken strips 3 pcs + nasi + teh botol",
-      "price": 18000,
+      "price": 20000,
       "image_url": "img/roma5.webp",
       "search_terms": "paket roma 5 chicken strips ayam nasi teh botol",
       "active": true,
       "sort_order": 9620,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "a41aeb80-362e-4f02-a8e6-04519faec8bf",
@@ -888,12 +888,12 @@
       "name": "Geprek Sambal Kosek 3",
       "category": "Paket Geprek Kosek",
       "description": "Dada/paha atas geprek + nasi + es teh",
-      "price": 22000,
+      "price": 23000,
       "image_url": "img/kosek3.webp",
       "search_terms": "paket geprek kosek 3  dada/paha atas pedas",
       "active": true,
       "sort_order": 10650,
-      "updated_at": "2026-10-16T08:38:50.231+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "516ce721-37f9-4ae7-a8f3-d83120baff93",
@@ -924,12 +924,12 @@
       "name": "Geprek Sambal Matah 3",
       "category": "Paket Geprek Matah",
       "description": "Dada/paha atas matah + nasi + es teh",
-      "price": 22000,
+      "price": 23000,
       "image_url": "img/matah3.webp",
       "search_terms": "paket geprek matah 3 dada paha atas pedas",
       "active": true,
       "sort_order": 10680,
-      "updated_at": "2026-10-16T08:39:52.413+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "280de4d1-c2c5-48de-8370-76de12fc493b",
@@ -960,12 +960,12 @@
       "name": "Geprek Sambal Terasi 3",
       "category": "Paket Geprek Terasi",
       "description": "Dada/paha atas terasi + nasi + es teh",
-      "price": 22000,
+      "price": 23000,
       "image_url": "img/terasi3.webp",
       "search_terms": "paket geprek terasi 3 dada paha atas pedas",
       "active": true,
       "sort_order": 10710,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "05bd9bec-a0ed-432d-b87d-8b3bd9dfc5cf",
@@ -996,12 +996,12 @@
       "name": "Hot Cheesy 3",
       "category": "Paket Hot Cheesy",
       "description": "Hot cheesy dada/paha atas + nasi + es teh",
-      "price": 22000,
+      "price": 23000,
       "image_url": "img/hc3.webp",
       "search_terms": "paket hot cheesy keju 3 dada paha atas",
       "active": true,
       "sort_order": 11740,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
       "id": "8619d14e-bb60-4ea5-a9c5-4e28e92ae61a",
@@ -1254,6 +1254,54 @@
       "active": true,
       "sort_order": 12950,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "feb6dfc2-5405-44b0-af52-491642e56d6f",
+      "name": "Sambal Geprek",
+      "category": "Paket Geprek Kosek",
+      "description": "Sambal tambahan",
+      "price": 4000,
+      "image_url": "img/sambal-kosek.webp",
+      "search_terms": "sambal geprek kosek pedas tambahan",
+      "active": true,
+      "sort_order": 10655,
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+    },
+    {
+      "id": "3c27292f-af2b-4c4c-b3d1-14fe388e6b6d",
+      "name": "Sambal Matah",
+      "category": "Paket Geprek Matah",
+      "description": "Sambal tambahan",
+      "price": 4000,
+      "image_url": "img/sambal-matah.webp",
+      "search_terms": "sambal matah pedas tambahan",
+      "active": true,
+      "sort_order": 10685,
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+    },
+    {
+      "id": "0819c58f-f04b-4678-b896-aadcffe48a2e",
+      "name": "Sambal Terasi",
+      "category": "Paket Geprek Terasi",
+      "description": "Sambal tambahan",
+      "price": 4000,
+      "image_url": "img/sambal-terasi.webp",
+      "search_terms": "sambal terasi pedas tambahan",
+      "active": true,
+      "sort_order": 10715,
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+    },
+    {
+      "id": "38ba315d-f0b3-44a8-8bae-47c9428d9ffa",
+      "name": "Tebs",
+      "category": "Minuman",
+      "description": "Minuman botol",
+      "price": 5000,
+      "image_url": "img/tebs.webp",
+      "search_terms": "tebs minuman botol soda teh",
+      "active": true,
+      "sort_order": 12885,
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
     }
   ]
 }

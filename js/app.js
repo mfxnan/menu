@@ -1,4 +1,4 @@
-const DATA_URL = 'data/menus.json';
+const DATA_URL = 'data/menu.json';
 
 const DEFAULT_CATEGORY_ORDER = [
     'Paket Promo',
