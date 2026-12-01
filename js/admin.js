@@ -172,7 +172,7 @@
                 const raw = store.getItem(AUTH_STORAGE_KEY);
                 if (!raw) continue;
                 const parsed = JSON.parse(raw);
-                if (parsed && (parsed.mode === 'local' || (parsed.mode === 'github' && parsed.token))) {
+                if (parsed && parsed.mode === 'github' && parsed.token && parsed.owner && parsed.repo && parsed.branch && parsed.path) {
                     return parsed;
                 }
             } catch {
@@ -254,7 +254,7 @@
         }
 
         const repoData = await repoRes.json();
-        if (repoData?.permissions && repoData.permissions.push === false) {
+        if (!repoData?.permissions?.push) {
             throw new Error('Token tidak memiliki izin tulis (Contents: Read and write) ke repositori ini.');
         }
 
@@ -428,7 +428,6 @@
     function renderChrome() {
         const storeName = state.outlet.name || 'ROCKET CHICKEN';
         const branchName = state.outlet.branch || 'Outlet KS Tubun';
-        const isGithub = authSession?.mode === 'github';
 
         $('loginOutletName').textContent = storeName;
         $('loginOutletBranch').textContent = `${branchName} · Panel Statis JSON`;
@@ -449,75 +448,42 @@
             badge.classList.remove('dirty');
         }
 
-        const publishBtn = $('publishGithubBtn');
-        const downloadBtn = $('downloadJsonBtn');
-        const connectFromDashBtn = $('connectGithubFromDashBtn');
-
-        if (isGithub) {
-            publishBtn.classList.remove('hidden');
-            downloadBtn.className = 'btn btn-secondary btn-sm';
-            connectFromDashBtn.textContent = 'Kelola Koneksi GitHub';
-        } else {
-            publishBtn.classList.add('hidden');
-            downloadBtn.className = 'btn btn-primary btn-sm';
-            connectFromDashBtn.textContent = 'Sambungkan GitHub Token';
-        }
+        if (!authSession) return;
 
         const avatarEl = $('userAvatar');
         avatarEl.replaceChildren();
-        if (isGithub && authSession.avatarUrl && safePreviewUrl(authSession.avatarUrl)) {
+        if (authSession.avatarUrl && safePreviewUrl(authSession.avatarUrl)) {
             const img = document.createElement('img');
             img.src = safePreviewUrl(authSession.avatarUrl);
             img.alt = '';
             avatarEl.append(img);
         } else {
-            const initial = isGithub
-                ? (authSession.userLogin || 'G').slice(0, 1).toUpperCase()
-                : 'L';
-            avatarEl.textContent = initial;
+            avatarEl.textContent = (authSession.userLogin || authSession.owner || 'G').slice(0, 1).toUpperCase();
         }
-        $('userNameLabel').textContent = isGithub
-            ? `@${authSession.userLogin || authSession.owner}`
-            : 'Mode Lokal';
+        $('userNameLabel').textContent = `@${authSession.userLogin || authSession.owner}`;
 
-        // GitHub status inside Settings view
-        const pill = $('ghConnectionPill');
-        const title = $('ghConnectionTitle');
-        const desc = $('ghConnectionDesc');
-        const disconnectBtn = $('disconnectGithubBtn');
-
-        if (isGithub) {
-            pill.textContent = 'Terhubung';
-            pill.className = 'status-pill active';
-            title.textContent = `Terhubung ke ${authSession.owner}/${authSession.repo} (${authSession.branch})`;
-            desc.textContent = `Target file: ${authSession.path}. Klik "Terbitkan ke GitHub" di atas untuk commit langsung.`;
-            disconnectBtn.classList.remove('hidden');
-            $('setGhOwner').value = authSession.owner;
-            $('setGhRepo').value = authSession.repo;
-            $('setGhBranch').value = authSession.branch;
-            $('setGhPath').value = authSession.path;
-        } else {
-            pill.textContent = 'Belum terhubung';
-            pill.className = 'status-pill inactive';
-            title.textContent = 'Mode Lokal (Unduh menu.json Manual)';
-            desc.textContent = 'Sambungkan Fine-Grained PAT agar tombol Terbitkan langsung membuat commit ke GitHub.';
-            disconnectBtn.classList.add('hidden');
-        }
+        $('ghConnectionPill').textContent = 'Terhubung';
+        $('ghConnectionPill').className = 'status-pill active';
+        $('ghConnectionTitle').textContent = `Terhubung ke ${authSession.owner}/${authSession.repo} (${authSession.branch})`;
+        $('ghConnectionDesc').textContent = `Target file: ${authSession.path}. Klik "Terbitkan ke GitHub" di atas untuk commit langsung.`;
+        $('setGhOwner').value = authSession.owner;
+        $('setGhRepo').value = authSession.repo;
+        $('setGhBranch').value = authSession.branch;
+        $('setGhPath').value = authSession.path;
     }
 
     function renderSummary() {
         const activeCount = state.menus.filter(m => m.active).length;
         const inactiveCount = state.menus.length - activeCount;
         const categories = getAllCategories();
-        const isGithub = authSession?.mode === 'github';
 
         $('statActive').textContent = String(activeCount);
         $('statInactive').textContent = String(inactiveCount);
         $('statCategories').textContent = String(categories.length);
         $('statDraft').textContent = String(dirtyCount);
-        $('statSyncMode').textContent = isGithub
+        $('statSyncMode').textContent = authSession
             ? `GitHub: ${authSession.owner}/${authSession.repo}`
-            : 'Mode lokal (unduh JSON)';
+            : 'GitHub Token';
 
         $('summaryStoreTitle').textContent = `${state.outlet.name || 'ROCKET CHICKEN'} · ${state.outlet.branch || ''}`.replace(/\s*·\s*$/, '');
         $('summaryAddress').textContent = state.outlet.address || 'Alamat belum diatur';
@@ -528,9 +494,9 @@
             : 'Belum diatur';
         $('summaryUpdated').textContent = formatDateTime(state.updated_at);
 
-        $('syncModeDesc').textContent = isGithub
-            ? `Terhubung ke ${authSession.owner}/${authSession.repo} (${authSession.branch} → ${authSession.path}). Perubahan draft dapat langsung diterbitkan.`
-            : 'Mode lokal aktif. Setelah selesai mengedit, klik "Unduh menu.json" lalu unggah ke folder data/ di GitHub, atau sambungkan GitHub Token.';
+        if (authSession) {
+            $('syncModeDesc').textContent = `Terhubung ke ${authSession.owner}/${authSession.repo} (${authSession.branch} → ${authSession.path}). Perubahan draft dapat langsung diterbitkan ke GitHub.`;
+        }
     }
 
     /* ===========================
@@ -1249,11 +1215,6 @@
         }
     });
 
-    $('enterLocalBtn').addEventListener('click', () => {
-        enterWorkspace({ mode: 'local', remember: true });
-        showNotice('info', 'Masuk dalam Mode Lokal. Setelah mengedit, klik "Unduh menu.json" atau sambungkan GitHub Token di Pengaturan.');
-    });
-
     $('logoutBtn').addEventListener('click', exitWorkspace);
     $('noticeCloseBtn').addEventListener('click', hideNotice);
     $('publishGithubBtn').addEventListener('click', publishToGithub);
@@ -1352,14 +1313,14 @@
                 branch: $('setGhBranch').value,
                 path: $('setGhPath').value
             });
-            verified.remember = true;
+            verified.remember = authSession?.remember !== false;
             saveStoredAuth(verified);
             $('setGhToken').value = '';
             renderChrome();
             renderSummary();
-            showNotice('success', `Berhasil terhubung ke ${verified.owner}/${verified.repo} (${verified.branch}).`);
+            showNotice('success', `Token berhasil diperbarui (${verified.owner}/${verified.repo} · ${verified.branch}).`);
         } catch (error) {
-            showNotice('error', error.message || 'Gagal menyambungkan token GitHub.');
+            showNotice('error', error.message || 'Gagal memverifikasi token GitHub.');
         } finally {
             btn.disabled = false;
             btn.textContent = oldText;
@@ -1367,11 +1328,8 @@
     });
 
     $('disconnectGithubBtn').addEventListener('click', () => {
-        if (!confirm('Putuskan token GitHub dari browser ini dan beralih ke Mode Lokal?')) return;
-        saveStoredAuth({ mode: 'local', remember: true });
-        renderChrome();
-        renderSummary();
-        showNotice('info', 'Token GitHub telah dihapus dari browser. Sekarang berada di Mode Lokal.');
+        if (!confirm('Hapus token GitHub dari browser ini dan keluar ke halaman login?')) return;
+        exitWorkspace();
     });
 
     window.addEventListener('beforeunload', event => {
@@ -1386,15 +1344,25 @@
        =========================== */
     (async () => {
         await loadFromSite(false);
+        $('ghOwnerInput').value = DEFAULT_GH.owner;
+        $('ghRepoInput').value = DEFAULT_GH.repo;
+        $('ghBranchInput').value = DEFAULT_GH.branch;
+        $('ghPathInput').value = DEFAULT_GH.path;
+
         const savedAuth = loadStoredAuth();
         if (savedAuth) {
-            enterWorkspace(savedAuth);
-        } else {
-            renderChrome();
-            $('ghOwnerInput').value = DEFAULT_GH.owner;
-            $('ghRepoInput').value = DEFAULT_GH.repo;
-            $('ghBranchInput').value = DEFAULT_GH.branch;
-            $('ghPathInput').value = DEFAULT_GH.path;
+            try {
+                const verified = await verifyGithubConnection(savedAuth);
+                verified.remember = savedAuth.remember !== false;
+                enterWorkspace(verified);
+                return;
+            } catch (error) {
+                saveStoredAuth(null);
+                const errEl = $('loginError');
+                errEl.textContent = `Sesi token sebelumnya tidak lagi valid: ${error.message}`;
+                errEl.classList.remove('hidden');
+            }
         }
+        renderChrome();
     })();
 })();

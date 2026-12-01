@@ -40,8 +40,8 @@
 
             <span class="eyebrow red">AREA KHUSUS PENGELOLA</span>
             <h1 id="loginTitle">Masuk Panel Admin</h1>
-            <p>Masuk dengan GitHub Personal Access Token untuk menerbitkan perubahan langsung ke situs, atau lanjutkan
-                mode lokal untuk mengunduh file <code>menu.json</code>.</p>
+            <p>Masuk menggunakan GitHub Fine-Grained Personal Access Token yang memiliki izin tulis ke repositori ini
+                untuk mengelola dan menerbitkan <code>data/menu.json</code>.</p>
 
             <form id="loginForm" class="login-form">
                 <div class="field">
@@ -80,19 +80,13 @@
                 <p id="loginError" class="login-error hidden" role="alert"></p>
 
                 <button id="loginSubmitBtn" class="btn btn-primary btn-full" type="submit">
-                    <span>Masuk &amp; Sambungkan GitHub</span>
+                    <span>Masuk dengan GitHub Token</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m9 18 6-6-6-6" />
                     </svg>
                 </button>
             </form>
-
-            <div class="login-divider"><span>atau tanpa token</span></div>
-
-            <button id="enterLocalBtn" class="btn btn-secondary btn-full" type="button">
-                Lanjut Mode Lokal (Unduh menu.json)
-            </button>
 
             <details class="pat-guide">
                 <summary>Cara membuat GitHub Token yang aman (1 menit)</summary>
@@ -198,7 +192,7 @@
 
                 <div class="topbar-right">
                     <span id="draftBadge" class="draft-pill">Data sesuai situs</span>
-                    <button id="publishGithubBtn" class="btn btn-primary btn-sm hidden" type="button">
+                    <button id="publishGithubBtn" class="btn btn-primary btn-sm" type="button">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -214,11 +208,11 @@
                             <polyline points="7 10 12 15 17 10" />
                             <line x1="12" x2="12" y1="15" y2="3" />
                         </svg>
-                        <span>Unduh menu.json</span>
+                        <span>Unduh Cadangan</span>
                     </button>
                     <div class="user-chip" id="userChip">
-                        <span class="user-avatar" id="userAvatar">L</span>
-                        <span class="user-chip-name" id="userNameLabel">Mode Lokal</span>
+                        <span class="user-avatar" id="userAvatar">G</span>
+                        <span class="user-chip-name" id="userNameLabel">GitHub</span>
                     </div>
                 </div>
             </header>
@@ -270,9 +264,9 @@
                             <small>Urutan carousel katalog</small>
                         </div>
                         <div class="stat-card">
-                            <span>Draft Lokal</span>
+                            <span>Draft Belum Terbit</span>
                             <strong id="statDraft">0</strong>
-                            <small id="statSyncMode">Mode lokal</small>
+                            <small id="statSyncMode">Terhubung GitHub</small>
                         </div>
                     </div>
 
@@ -325,7 +319,7 @@
                                     </span>
                                     <span class="shortcut-copy">
                                         <strong>Pengaturan Gerai &amp; Koneksi GitHub</strong>
-                                        <small>Nomor WhatsApp, Maps, medsos, dan publikasi otomatis GitHub</small>
+                                        <small>Nomor WhatsApp, Maps, medsos, dan token repositori GitHub</small>
                                     </span>
                                 </button>
                             </div>
@@ -361,13 +355,13 @@
                             <div>
                                 <h3>Sinkronisasi &amp; Cadangan JSON</h3>
                                 <p id="syncModeDesc" class="muted" style="margin-top:4px">Draft tersimpan otomatis di
-                                    browser ini sebelum diterbitkan.</p>
+                                    browser ini sebelum diterbitkan ke GitHub.</p>
                             </div>
                             <div class="sync-bar-actions">
                                 <label class="file-btn btn-sm" for="importFile">Impor JSON</label>
                                 <input id="importFile" type="file" accept="application/json,.json" class="sr-only">
                                 <button id="connectGithubFromDashBtn" class="btn btn-secondary btn-sm"
-                                    type="button">Sambungkan GitHub Token</button>
+                                    type="button">Kelola Token GitHub</button>
                             </div>
                         </div>
                     </div>
@@ -539,24 +533,24 @@
 
                     <div class="card">
                         <div class="card-head">
-                            <h3>Publikasi Langsung ke GitHub</h3>
-                            <span id="ghConnectionPill" class="status-pill inactive">Belum terhubung</span>
+                            <h3>Koneksi Repositori GitHub</h3>
+                            <span id="ghConnectionPill" class="status-pill active">Terhubung</span>
                         </div>
                         <div class="connection-box">
                             <div>
-                                <strong id="ghConnectionTitle">Mode Lokal (Unduh JSON Manual)</strong>
-                                <p id="ghConnectionDesc" class="muted" style="margin-top:2px">Sambungkan Fine-Grained
-                                    PAT agar tombol Terbitkan langsung membuat commit ke GitHub.</p>
+                                <strong id="ghConnectionTitle">Terhubung ke GitHub</strong>
+                                <p id="ghConnectionDesc" class="muted" style="margin-top:2px">Ganti token atau target
+                                    repositori di bawah ini jika diperlukan.</p>
                             </div>
-                            <button id="disconnectGithubBtn" class="btn btn-danger btn-sm hidden" type="button">Putuskan
-                                Token</button>
+                            <button id="disconnectGithubBtn" class="btn btn-danger btn-sm" type="button">Hapus Token
+                                &amp; Keluar</button>
                         </div>
 
                         <form id="settingsGithubForm" class="form-grid">
                             <div class="field form-span">
-                                <label for="setGhToken">GitHub Personal Access Token</label>
+                                <label for="setGhToken">Ganti GitHub Personal Access Token</label>
                                 <input id="setGhToken" type="password" autocomplete="off"
-                                    placeholder="Tempel token baru (github_pat_...)">
+                                    placeholder="Tempel token baru (github_pat_...)" required>
                             </div>
                             <div class="field">
                                 <label for="setGhOwner">Owner</label>
@@ -576,7 +570,7 @@
                             </div>
                             <div class="form-span form-actions" style="margin-top:4px">
                                 <button id="saveGithubSettingsBtn" class="btn btn-secondary" type="submit">Verifikasi
-                                    &amp; Sambungkan</button>
+                                    &amp; Perbarui Token</button>
                             </div>
                         </form>
                     </div>

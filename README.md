@@ -13,13 +13,13 @@ Website **daftar menu dan harga online** yang 100% statis untuk Rocket Chicken o
 
 ### Panel Admin Statis (`admin.html`)
 - Tampilan dashboard modern dengan navigasi sidebar (**Ringkasan, Produk, Kategori, Pengaturan**) yang berjalan 100% statis di browser tanpa backend/database.
-- **2 mode publikasi:**
-  1. **Masuk dengan GitHub Fine-Grained Token** *(izin `Contents: Read and write` khusus untuk repo ini)* → tombol **Terbitkan ke GitHub** langsung membuat commit ke `data/menu.json` tanpa perlu unduh/unggah manual. Token hanya tersimpan lokal di browser kamu dan tidak pernah masuk ke kode.
-  2. **Mode Lokal (tanpa token)** → edit di browser lalu klik **Unduh `menu.json`** untuk diunggah manual ke folder `data/` di GitHub.
+- **Login khusus menggunakan GitHub Fine-Grained Token** *(izin `Contents: Read and write` khusus untuk repo ini)*:
+  - Panel hanya terbuka jika token terverifikasi memiliki izin tulis (`push`) ke repositori target.
+  - Tombol **Terbitkan ke GitHub** langsung membuat commit ke `data/menu.json` tanpa perlu unduh/unggah manual. Token hanya tersimpan lokal di browser kamu dan tidak pernah masuk ke kode.
 - **Update harga & urutan cepat** langsung di kolom tabel produk, ditambah aksi batch (**Aktifkan / Nonaktifkan / Hapus massal**) dan dialog edit produk lengkap dengan pratinjau gambar.
 - **Kelola kategori**: ubah urutan tab kategori (naik/turun), tambah, atau ubah nama kategori secara otomatis.
 - **Pengaturan gerai**: edit WhatsApp, Google Maps, Instagram, TikTok, Facebook, alamat, dan jam buka.
-- Draft perubahan otomatis tersimpan di `localStorage` browser selama belum diterbitkan, serta mendukung **Impor JSON** (termasuk format backup Supabase lama).
+- Draft perubahan otomatis tersimpan di `localStorage` browser selama belum diterbitkan, serta mendukung **Unduh Cadangan** & **Impor JSON** (termasuk format backup Supabase lama).
 
 ## Struktur Proyek
 
@@ -35,15 +35,15 @@ Website **daftar menu dan harga online** yang 100% statis untuk Rocket Chicken o
 ├── js/
 │   ├── app.js          # Render katalog, pencarian, dan link outlet dari JSON
 │   └── admin.js        # Logika admin statis, GitHub Contents API, & ekspor menu.json
-└── img/                # Aset gambar lokal teroptimasi (WebP, logo.png, og-image.jpg)
+└── img/                # Aset gambar lokal teroptimasi (WebP, logo.jpg, logo.png, og-image.jpg)
 ```
 
 ## Cara Update Harga / Menu
 
 1. Buka halaman `admin.html` (misalnya `https://mfxnan.github.io/menu/admin.html`).
-2. **Cara tercepat (langsung terbit):** masuk dengan **GitHub Fine-Grained Personal Access Token** yang diberi izin `Contents: Read and write` hanya pada repo `mfxnan/menu`. Setelah selesai mengedit harga/produk/kategori/info gerai, klik **Terbitkan ke GitHub**.
-3. **Atau mode lokal (tanpa token):** klik **Lanjut Mode Lokal**, lakukan perubahan, klik **Unduh `menu.json`**, lalu unggah file ke folder `data/` di GitHub (`Add file → Upload files → Commit changes`).
-4. GitHub Pages atau Cloudflare Pages akan otomatis men-deploy perubahan dalam ±30 detik.
+2. Masuk menggunakan **GitHub Fine-Grained Personal Access Token** yang diberi izin `Contents: Read and write` hanya pada repo `mfxnan/menu`.
+3. Ubah harga/urutan langsung di tabel produk, kelola kategori, atau perbarui info gerai.
+4. Klik **Terbitkan ke GitHub** — perubahan langsung ter-commit ke `data/menu.json` dan situs otomatis ter-deploy dalam ±30 detik.
 
 ## Cara Deploy Gratis
 
