@@ -167,8 +167,9 @@ function renderCategories() {
     const selectCategory = category => {
         if (!categories.includes(category)) return;
         const changed = activeCategory !== category;
+        const hadSearch = Boolean(searchInput.value.trim());
         activeCategory = category;
-        if (searchInput.value.trim()) {
+        if (hadSearch) {
             searchInput.value = '';
         }
         categoryList.querySelectorAll('.category-button').forEach(categoryButton => {
@@ -176,22 +177,38 @@ function renderCategories() {
             categoryButton.classList.toggle('active', isActive);
             categoryButton.setAttribute('aria-pressed', String(isActive));
         });
-        if (changed || !searchInput.value.trim()) renderMenu();
+        if (changed || hadSearch) renderMenu();
     };
 
-    categories.forEach((category, index) => {
+    const goToCategoryIndex = targetIndex => {
+        if (!categoryCarousel || targetIndex < 0 || targetIndex >= categories.length) return;
+        const total = categories.length;
+        const current = categoryCarousel.index;
+        if (current === targetIndex) return;
+        const forward = (targetIndex - current + total) % total;
+        const backward = (current - targetIndex + total) % total;
+        categoryCarousel.go(forward <= backward ? `+${forward}` : `-${backward}`);
+    };
+
+    categories.forEach(category => {
         const slide = makeElement('li', 'splide__slide');
         const button = makeElement('button', `category-button${activeCategory === category ? ' active' : ''}`, category);
         button.type = 'button';
         button.dataset.category = category;
         button.setAttribute('aria-pressed', String(activeCategory === category));
-        button.addEventListener('click', () => {
-            categoryCarousel?.go(index);
-            selectCategory(category);
-        });
         slide.append(button);
         categoryList.append(slide);
     });
+
+    categoryList.onclick = event => {
+        const button = event.target.closest('.category-button');
+        if (!button || !categoryList.contains(button)) return;
+        const category = button.dataset.category;
+        const index = categories.indexOf(category);
+        if (index === -1) return;
+        goToCategoryIndex(index);
+        selectCategory(category);
+    };
 
     if (categories.length && window.Splide) {
         categoryCarousel = new window.Splide('#categoryCarousel', {
