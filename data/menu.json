@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T12:51:56.283988+00:00",
+  "updated_at": "2026-12-01T13:02:18.044896+00:00",
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
@@ -100,8 +100,8 @@
       "image_url": "img/paha-bawah-terasi.webp",
       "search_terms": "Paha Bawah Geprek Terasi",
       "active": true,
-      "sort_order": 100,
-      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+      "sort_order": 10810,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "23455002-e545-4cea-950f-a2d67b0f77f0",
@@ -112,8 +112,8 @@
       "image_url": "img/paha-bawah-matah.webp",
       "search_terms": "Paha Bawah Geprek sambal Matah",
       "active": true,
-      "sort_order": 100,
-      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+      "sort_order": 10740,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "278ecb3b-eae6-4eaa-9e03-51c1143bbc4b",
@@ -124,8 +124,8 @@
       "image_url": "img/dada-matah.webp",
       "search_terms": "Dada/Paha Atas Geprek Matah",
       "active": true,
-      "sort_order": 100,
-      "updated_at": "2026-10-16T08:43:58.894+00:00"
+      "sort_order": 10750,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "33119e77-ed11-4efc-a1f2-c8ec79b268cd",
@@ -148,8 +148,8 @@
       "image_url": "img/paha-bawah-kosek.webp",
       "search_terms": "",
       "active": true,
-      "sort_order": 100,
-      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+      "sort_order": 10670,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "51932cab-853c-487e-a905-0c540e4e0f49",
@@ -160,8 +160,8 @@
       "image_url": "img/dada-terasi.webp",
       "search_terms": "Dada/Paha Atas Geprek Terasi",
       "active": true,
-      "sort_order": 100,
-      "updated_at": "2026-10-16T08:47:21.669+00:00"
+      "sort_order": 10820,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "6d160c34-5b80-44f9-aa28-0a13f5ebf42a",
@@ -172,8 +172,8 @@
       "image_url": "img/sayap-kosek.webp",
       "search_terms": "sayap geprek",
       "active": true,
-      "sort_order": 100,
-      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+      "sort_order": 10660,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "6e67c24d-ab38-48cc-ae31-33c36a3a1071",
@@ -184,8 +184,8 @@
       "image_url": "img/dada-kosek.webp",
       "search_terms": "",
       "active": true,
-      "sort_order": 100,
-      "updated_at": "2026-10-16T05:29:21.876+00:00"
+      "sort_order": 10680,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "75f9dfa7-571c-4c1f-8dd2-acf075a89048",
@@ -208,8 +208,8 @@
       "image_url": "img/sayap-matah.webp",
       "search_terms": "Sayap Geprek Dengan Sambal Matah",
       "active": true,
-      "sort_order": 100,
-      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+      "sort_order": 10730,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "cacd4c31-578e-4158-9913-ad6437523cca",
@@ -220,8 +220,8 @@
       "image_url": "img/sayap-terasi.webp",
       "search_terms": "Sayap Geprek sambal Terasi",
       "active": true,
-      "sort_order": 100,
-      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+      "sort_order": 10800,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "cf3e1c96-8884-419f-b180-8c170f41a0cb",
@@ -904,8 +904,8 @@
       "image_url": "img/matah1.webp",
       "search_terms": "paket geprek matah 1 sayap pedas",
       "active": true,
-      "sort_order": 10660,
-      "updated_at": "2026-10-16T08:39:31.106+00:00"
+      "sort_order": 10700,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "86471a74-5288-4751-a7b3-08847281b75e",
@@ -916,8 +916,8 @@
       "image_url": "img/matah2.webp",
       "search_terms": "paket geprek matah 2 paha bawah pedas",
       "active": true,
-      "sort_order": 10670,
-      "updated_at": "2026-10-16T08:39:45.177+00:00"
+      "sort_order": 10710,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "0c6b8036-a5b6-4ffa-bb98-9e5a8e66bce9",
@@ -928,8 +928,8 @@
       "image_url": "img/matah3.webp",
       "search_terms": "paket geprek matah 3 dada paha atas pedas",
       "active": true,
-      "sort_order": 10680,
-      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+      "sort_order": 10720,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "280de4d1-c2c5-48de-8370-76de12fc493b",
@@ -940,8 +940,8 @@
       "image_url": "img/terasi1.webp",
       "search_terms": "paket geprek terasi 1 sayap pedas",
       "active": true,
-      "sort_order": 10690,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "sort_order": 10770,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "b9b170b7-d5b9-40a1-9691-6e88f4740b8c",
@@ -952,8 +952,8 @@
       "image_url": "img/terasi2.webp",
       "search_terms": "paket geprek terasi 2 paha bawah pedas",
       "active": true,
-      "sort_order": 10700,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "sort_order": 10780,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "8101a903-87b2-4db0-881f-672fc3880ec6",
@@ -964,8 +964,8 @@
       "image_url": "img/terasi3.webp",
       "search_terms": "paket geprek terasi 3 dada paha atas pedas",
       "active": true,
-      "sort_order": 10710,
-      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+      "sort_order": 10790,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "05bd9bec-a0ed-432d-b87d-8b3bd9dfc5cf",
@@ -1264,8 +1264,8 @@
       "image_url": "img/sambal-kosek.webp",
       "search_terms": "sambal geprek kosek pedas tambahan",
       "active": true,
-      "sort_order": 10655,
-      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+      "sort_order": 10690,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "3c27292f-af2b-4c4c-b3d1-14fe388e6b6d",
@@ -1276,8 +1276,8 @@
       "image_url": "img/sambal-matah.webp",
       "search_terms": "sambal matah pedas tambahan",
       "active": true,
-      "sort_order": 10685,
-      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+      "sort_order": 10760,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "0819c58f-f04b-4678-b896-aadcffe48a2e",
@@ -1288,8 +1288,8 @@
       "image_url": "img/sambal-terasi.webp",
       "search_terms": "sambal terasi pedas tambahan",
       "active": true,
-      "sort_order": 10715,
-      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+      "sort_order": 10830,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "38ba315d-f0b3-44a8-8bae-47c9428d9ffa",
