@@ -4,200 +4,660 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#c8102e">
+    <meta name="theme-color" content="#f5f4f0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Admin Daftar Harga · Rocket Chicken KS Tubun</title>
+    <title>Admin Panel · Rocket Chicken KS Tubun</title>
     <link rel="icon" href="img/logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="css/admin.css">
     <script src="js/admin.js" defer></script>
 </head>
 
 <body>
-    <header>
-        <div class="wrap header-bar">
-            <div>
-                <h1>Editor Menu &amp; Harga</h1>
-                <div class="header-sub">Mode statis JSON · Edit di sini lalu unduh <code>menu.json</code> untuk diunggah ke GitHub</div>
-            </div>
-            <div class="header-links">
-                <a class="btn-link" href="index.html" target="_blank" rel="noopener noreferrer">Lihat Katalog ↗</a>
-            </div>
-        </div>
-    </header>
+    <!-- LOGIN / MODE ENTRY SCREEN -->
+    <div id="loginScreen" class="login-page">
+        <a class="login-back" href="index.html">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12 19-7-7 7-7" />
+                <path d="M19 12H5" />
+            </svg>
+            <span>Kembali ke katalog</span>
+        </a>
 
-    <main class="wrap">
-        <section class="panel publish-panel" aria-label="Sinkronisasi dan ekspor JSON">
-            <div class="publish-head">
-                <div>
-                    <strong>Simpan &amp; Terbitkan Perubahan</strong>
-                    <div id="draftBadge" class="badge">Data sesuai situs</div>
-                </div>
-                <div class="actions">
-                    <button id="downloadBtn" type="button">Unduh menu.json</button>
-                    <label class="file-btn secondary" for="importFile">Impor JSON</label>
-                    <input id="importFile" type="file" accept="application/json,.json" class="sr-only">
-                    <button id="reloadLiveBtn" type="button" class="secondary">Reset ke data situs</button>
+        <section class="login-card" aria-labelledby="loginTitle">
+            <div class="login-brand">
+                <img src="img/logo.png" alt="Rocket Chicken" width="46" height="46">
+                <div class="login-brand-copy">
+                    <strong id="loginOutletName">ROCKET CHICKEN</strong>
+                    <span id="loginOutletBranch">Outlet KS Tubun · Panel Statis JSON</span>
                 </div>
             </div>
-            <div id="syncStatus" class="status">Memuat data dari data/menu.json...</div>
-            <details class="guide-box">
-                <summary>Cara menerbitkan harga baru ke GitHub Pages / Cloudflare Pages</summary>
+
+            <span class="eyebrow red">AREA KHUSUS PENGELOLA</span>
+            <h1 id="loginTitle">Masuk Panel Admin</h1>
+            <p>Masuk dengan GitHub Personal Access Token untuk menerbitkan perubahan langsung ke situs, atau lanjutkan
+                mode lokal untuk mengunduh file <code>menu.json</code>.</p>
+
+            <form id="loginForm" class="login-form">
+                <div class="field">
+                    <label for="ghTokenInput">GitHub Personal Access Token</label>
+                    <input id="ghTokenInput" type="password" autocomplete="off" placeholder="github_pat_..." required>
+                    <small>Token disimpan hanya di browser ini, tidak pernah diunggah ke repositori.</small>
+                </div>
+
+                <details class="advanced-toggle">
+                    <summary>Pengaturan repositori target (opsional)</summary>
+                    <div class="advanced-fields">
+                        <div class="field">
+                            <label for="ghOwnerInput">Owner</label>
+                            <input id="ghOwnerInput" type="text" value="mfxnan" required>
+                        </div>
+                        <div class="field">
+                            <label for="ghRepoInput">Repository</label>
+                            <input id="ghRepoInput" type="text" value="menu" required>
+                        </div>
+                        <div class="field">
+                            <label for="ghBranchInput">Branch</label>
+                            <input id="ghBranchInput" type="text" value="gh-pages" required>
+                        </div>
+                        <div class="field">
+                            <label for="ghPathInput">File JSON</label>
+                            <input id="ghPathInput" type="text" value="data/menu.json" required>
+                        </div>
+                    </div>
+                </details>
+
+                <label class="checkbox-inline">
+                    <input id="ghRememberInput" type="checkbox" checked>
+                    <span>Ingat sesi token di browser ini</span>
+                </label>
+
+                <p id="loginError" class="login-error hidden" role="alert"></p>
+
+                <button id="loginSubmitBtn" class="btn btn-primary btn-full" type="submit">
+                    <span>Masuk &amp; Sambungkan GitHub</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6" />
+                    </svg>
+                </button>
+            </form>
+
+            <div class="login-divider"><span>atau tanpa token</span></div>
+
+            <button id="enterLocalBtn" class="btn btn-secondary btn-full" type="button">
+                Lanjut Mode Lokal (Unduh menu.json)
+            </button>
+
+            <details class="pat-guide">
+                <summary>Cara membuat GitHub Token yang aman (1 menit)</summary>
                 <ol>
-                    <li>Ubah harga langsung di tabel daftar menu atau tambah/edit menu lewat form di bawah (draft otomatis tersimpan di browser ini).</li>
-                    <li>Klik tombol <strong>Unduh menu.json</strong> di atas.</li>
-                    <li>Buka repositori GitHub kamu → masuk folder <code>data/</code> → klik <strong>Add file → Upload files</strong> → unggah file <code>menu.json</code> lalu <strong>Commit changes</strong>.</li>
-                    <li>GitHub Pages / Cloudflare Pages akan otomatis memperbarui situs dalam ±30 detik.</li>
+                    <li>Buka <strong>GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong>.</li>
+                    <li>Klik <strong>Generate new token</strong>, beri nama bebas (misalnya <em>Admin Menu RC</em>).</li>
+                    <li>Pada <strong>Repository access</strong>, pilih <strong>Only select repositories</strong> → pilih <code>mfxnan/menu</code>.</li>
+                    <li>Pada <strong>Permissions → Repository permissions → Contents</strong>, ubah ke <strong>Read and write</strong>.</li>
+                    <li>Klik <strong>Generate token</strong>, lalu tempel token tersebut ke kolom di atas.</li>
                 </ol>
             </details>
         </section>
+    </div>
 
-        <details class="panel collapsible-panel" id="outletPanel">
-            <summary class="panel-summary">
-                <span><strong>Info Outlet, WhatsApp, Medsos &amp; Maps</strong></span>
-                <span class="muted">Klik untuk mengubah link tombol kontak</span>
-            </summary>
-            <div class="panel-body">
-                <div class="row">
-                    <div><label for="outletName">Nama outlet</label><input id="outletName" maxlength="80"></div>
-                    <div><label for="outletBranch">Nama cabang</label><input id="outletBranch" maxlength="120"></div>
+    <!-- ADMIN WORKSPACE SHELL -->
+    <div id="adminShell" class="admin-shell hidden">
+        <aside class="admin-sidebar" aria-label="Navigasi panel admin">
+            <a class="sidebar-brand" href="#ringkasan">
+                <img src="img/logo.png" alt="" aria-hidden="true" width="38" height="38">
+                <div>
+                    <strong id="sidebarStoreName">ROCKET CHICKEN</strong>
+                    <small id="sidebarBranch">ADMIN · KS TUBUN</small>
                 </div>
-                <div class="row">
-                    <div><label for="outletAddress">Alamat singkat</label><input id="outletAddress" maxlength="200"></div>
-                    <div><label for="outletHours">Jam buka</label><input id="outletHours" maxlength="100" placeholder="Contoh: Buka setiap hari 09.00 - 21.00"></div>
-                </div>
-                <div class="row">
-                    <div>
-                        <label for="outletWhatsapp">Nomor WhatsApp (format 62...)</label>
-                        <input id="outletWhatsapp" inputmode="numeric" maxlength="20" placeholder="6287716211819">
-                    </div>
-                    <div>
-                        <label for="outletWaMessage">Pesan default WhatsApp</label>
-                        <input id="outletWaMessage" maxlength="250" placeholder="Halo Rocket Chicken KS Tubun...">
-                    </div>
-                </div>
-                <div class="row">
-                    <div>
-                        <label for="outletMaps">Link Google Maps</label>
-                        <input id="outletMaps" type="url" maxlength="500" placeholder="https://maps.app.goo.gl/...">
-                    </div>
-                    <div>
-                        <label for="outletInstagram">Link Instagram (opsional)</label>
-                        <input id="outletInstagram" type="url" maxlength="300" placeholder="https://instagram.com/...">
-                    </div>
-                </div>
-                <div class="row">
-                    <div>
-                        <label for="outletTiktok">Link TikTok (opsional)</label>
-                        <input id="outletTiktok" type="url" maxlength="300" placeholder="https://tiktok.com/@...">
-                    </div>
-                    <div>
-                        <label for="outletFacebook">Link Facebook (opsional)</label>
-                        <input id="outletFacebook" type="url" maxlength="300" placeholder="https://facebook.com/...">
-                    </div>
-                </div>
-                <p class="muted">Tombol medsos yang dikosongkan akan otomatis disembunyikan di halaman utama.</p>
-                <div class="actions">
-                    <button id="saveOutletBtn" type="button">Terapkan Info Outlet</button>
-                </div>
-                <div id="outletStatus" class="status hidden"></div>
-            </div>
-        </details>
+            </a>
 
-        <section id="editorPanel" class="panel" aria-labelledby="editorTitle">
-            <strong id="editorTitle">Tambah / Ubah Menu</strong>
-            <p class="muted">Isi harga dengan angka bulat (contoh: <code>15000</code>). Untuk gambar lokal, gunakan path relatif seperti <code>img/bucket1.webp</code>.</p>
-            <input id="itemId" type="hidden">
-            <div class="row">
-                <div>
-                    <label for="name">Nama menu</label>
-                    <input id="name" maxlength="120" placeholder="Contoh: Paket Rocket 1" required>
-                </div>
-                <div>
-                    <label for="category">Kategori</label>
-                    <input id="category" list="categorySuggestions" maxlength="80" placeholder="Pilih atau ketik kategori baru">
-                    <datalist id="categorySuggestions"></datalist>
-                </div>
-            </div>
-            <div class="row three-col">
-                <div>
-                    <label for="price">Harga (Rp)</label>
-                    <input id="price" type="number" min="0" step="500" placeholder="15000" required>
-                </div>
-                <div>
-                    <label for="sortOrder">Urutan tampil</label>
-                    <input id="sortOrder" type="number" min="0" step="1" value="100">
-                </div>
-                <div class="checkbox-field">
-                    <label class="checkbox-label" for="itemActive">
-                        <input id="itemActive" type="checkbox" checked>
-                        <span>Tampilkan di katalog publik</span>
-                    </label>
-                </div>
-            </div>
-            <label for="description">Deskripsi</label>
-            <input id="description" maxlength="300" placeholder="Contoh: Nasi + Ayam Sayap + Es Teh">
-            <div class="row image-row">
-                <div>
-                    <label for="imageUrl">Path / URL gambar (opsional)</label>
-                    <input id="imageUrl" maxlength="500" placeholder="img/nama-file.webp atau https://...">
-                    <label for="searchTerms">Kata pencarian tambahan (opsional)</label>
-                    <input id="searchTerms" maxlength="300" placeholder="Contoh: ayam geprek pedas nasi">
-                </div>
-                <div class="preview-box" id="imagePreviewBox">
-                    <span class="muted">Pratinjau gambar</span>
-                </div>
-            </div>
-            <div class="actions">
-                <button id="saveBtn" type="button">Tambah menu ke draft</button>
-                <button id="clearBtn" type="button" class="secondary">Kosongkan form</button>
-            </div>
-            <div id="saveStatus" class="status">Siap menambah atau mengubah menu.</div>
-        </section>
+            <nav class="sidebar-nav" aria-label="Menu workspace">
+                <span class="nav-label">WORKSPACE</span>
+                <a class="nav-item" href="#ringkasan" data-nav="ringkasan">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="7" height="9" x="3" y="3" rx="1" />
+                        <rect width="7" height="5" x="14" y="3" rx="1" />
+                        <rect width="7" height="9" x="14" y="12" rx="1" />
+                        <rect width="7" height="5" x="3" y="16" rx="1" />
+                    </svg>
+                    <span>Ringkasan</span>
+                </a>
+                <a class="nav-item" href="#produk" data-nav="produk">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16.5 9.4 7.55 4.24" />
+                        <path
+                            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                        <polyline points="3.29 7 12 12 20.71 7" />
+                        <line x1="12" x2="12" y1="22" y2="12" />
+                    </svg>
+                    <span>Produk</span>
+                    <span id="navProductCount" class="nav-count">0</span>
+                </a>
+                <a class="nav-item" href="#kategori" data-nav="kategori">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path
+                            d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+                        <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+                    </svg>
+                    <span>Kategori</span>
+                    <span id="navCategoryCount" class="nav-count">0</span>
+                </a>
+                <a class="nav-item" href="#pengaturan" data-nav="pengaturan">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 7h-9" />
+                        <path d="M14 17H5" />
+                        <circle cx="17" cy="17" r="3" />
+                        <circle cx="7" cy="7" r="3" />
+                    </svg>
+                    <span>Pengaturan</span>
+                </a>
+            </nav>
 
-        <section id="listPanel" class="panel" aria-labelledby="listTitle">
-            <div class="list-head">
-                <div>
-                    <strong id="listTitle">Daftar Menu &amp; Update Harga Cepat</strong>
-                    <p class="muted">Kamu bisa langsung mengubah angka harga di kolom Harga tanpa membuka form Edit.</p>
+            <div class="sidebar-bottom">
+                <a class="btn btn-secondary btn-sm" href="index.html" target="_blank" rel="noopener noreferrer">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 3h6v6" />
+                        <path d="M10 14 21 3" />
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    </svg>
+                    <span class="public-link-text">Lihat katalog</span>
+                </a>
+                <button id="logoutBtn" class="btn btn-ghost btn-sm" type="button">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" x2="9" y1="12" y2="12" />
+                    </svg>
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div class="topbar-title">
+                    <span class="eyebrow red">PANEL ADMIN STATIS</span>
+                    <h1>
+                        <span id="topbarStoreName" style="font:inherit;color:inherit;margin:0">ROCKET CHICKEN</span>
+                        <span id="topbarBranchName">Outlet KS Tubun</span>
+                    </h1>
+                </div>
+
+                <div class="topbar-right">
+                    <span id="draftBadge" class="draft-pill">Data sesuai situs</span>
+                    <button id="publishGithubBtn" class="btn btn-primary btn-sm hidden" type="button">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" x2="12" y1="3" y2="15" />
+                        </svg>
+                        <span>Terbitkan ke GitHub</span>
+                    </button>
+                    <button id="downloadJsonBtn" class="btn btn-secondary btn-sm" type="button">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" x2="12" y1="15" y2="3" />
+                        </svg>
+                        <span>Unduh menu.json</span>
+                    </button>
+                    <div class="user-chip" id="userChip">
+                        <span class="user-avatar" id="userAvatar">L</span>
+                        <span class="user-chip-name" id="userNameLabel">Mode Lokal</span>
+                    </div>
+                </div>
+            </header>
+
+            <div id="noticeWrap" class="notice-wrap hidden">
+                <div id="noticeBox" class="notice info" role="status">
+                    <span id="noticeText" class="notice-text"></span>
+                    <button id="noticeCloseBtn" class="notice-close" type="button" aria-label="Tutup notifikasi">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                        </svg>
+                    </button>
                 </div>
             </div>
-            <div class="row three-col filter-bar">
-                <div>
-                    <label for="filter">Cari menu</label>
-                    <input id="filter" type="search" placeholder="Ketik nama, kategori, atau deskripsi...">
-                </div>
-                <div>
-                    <label for="categoryFilter">Filter kategori</label>
-                    <select id="categoryFilter">
-                        <option value="">Semua kategori</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="statusFilter">Filter status</label>
-                    <select id="statusFilter">
-                        <option value="all">Semua status</option>
-                        <option value="active">Aktif saja</option>
-                        <option value="inactive">Nonaktif saja</option>
-                    </select>
-                </div>
+
+            <div class="admin-content">
+                <!-- VIEW 1: RINGKASAN -->
+                <section id="view-ringkasan" class="view-section" aria-labelledby="headingRingkasan">
+                    <div class="page-heading">
+                        <div>
+                            <h2 id="headingRingkasan">Ringkasan</h2>
+                            <p>Kelola daftar harga, kategori, dan info publik gerai secara statis lewat
+                                <code>data/menu.json</code>.</p>
+                        </div>
+                        <div class="page-heading-actions">
+                            <button class="btn btn-primary btn-sm" type="button" id="quickAddProductBtn">+ Tambah
+                                Produk</button>
+                            <button class="btn btn-secondary btn-sm" type="button" id="reloadLiveBtn">Reset ke data
+                                situs</button>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span>Produk Aktif</span>
+                            <strong id="statActive">0</strong>
+                            <small>Tampil di katalog publik</small>
+                        </div>
+                        <div class="stat-card">
+                            <span>Produk Nonaktif</span>
+                            <strong id="statInactive">0</strong>
+                            <small>Disembunyikan sementara</small>
+                        </div>
+                        <div class="stat-card">
+                            <span>Total Kategori</span>
+                            <strong id="statCategories">0</strong>
+                            <small>Urutan carousel katalog</small>
+                        </div>
+                        <div class="stat-card">
+                            <span>Draft Lokal</span>
+                            <strong id="statDraft">0</strong>
+                            <small id="statSyncMode">Mode lokal</small>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <h3>Akses Cepat</h3>
+                            <p class="muted" style="margin-top:4px">Langsung menuju bagian yang ingin diperbarui.</p>
+                            <div class="shortcut-list">
+                                <button type="button" class="shortcut-btn" data-goto="produk">
+                                    <span class="shortcut-icon">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M16.5 9.4 7.55 4.24" />
+                                            <path
+                                                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                                        </svg>
+                                    </span>
+                                    <span class="shortcut-copy">
+                                        <strong>Kelola Produk &amp; Harga Cepat</strong>
+                                        <small>Edit harga langsung di tabel, foto, status aktif, dan aksi batch</small>
+                                    </span>
+                                </button>
+
+                                <button type="button" class="shortcut-btn" data-goto="kategori">
+                                    <span class="shortcut-icon">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path
+                                                d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+                                        </svg>
+                                    </span>
+                                    <span class="shortcut-copy">
+                                        <strong>Atur Kategori &amp; Urutan</strong>
+                                        <small>Naik-turunkan urutan tab kategori atau ubah nama kategori</small>
+                                    </span>
+                                </button>
+
+                                <button type="button" class="shortcut-btn" data-goto="pengaturan">
+                                    <span class="shortcut-icon">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M20 7h-9" />
+                                            <path d="M14 17H5" />
+                                            <circle cx="17" cy="17" r="3" />
+                                            <circle cx="7" cy="7" r="3" />
+                                        </svg>
+                                    </span>
+                                    <span class="shortcut-copy">
+                                        <strong>Pengaturan Gerai &amp; Koneksi GitHub</strong>
+                                        <small>Nomor WhatsApp, Maps, medsos, dan publikasi otomatis GitHub</small>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <span class="eyebrow red">INFO PUBLIK GERAI</span>
+                            <h3 id="summaryStoreTitle" style="margin-top:6px">ROCKET CHICKEN</h3>
+                            <p id="summaryAddress" class="muted" style="margin-top:4px">—</p>
+                            <div class="summary-kv">
+                                <div class="summary-row">
+                                    <span>Jam buka</span>
+                                    <strong id="summaryHours">—</strong>
+                                </div>
+                                <div class="summary-row">
+                                    <span>WhatsApp</span>
+                                    <strong id="summaryWa">—</strong>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Instagram</span>
+                                    <strong id="summaryIg">Belum diatur</strong>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Terakhir diperbarui</span>
+                                    <strong id="summaryUpdated">—</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="sync-bar">
+                            <div>
+                                <h3>Sinkronisasi &amp; Cadangan JSON</h3>
+                                <p id="syncModeDesc" class="muted" style="margin-top:4px">Draft tersimpan otomatis di
+                                    browser ini sebelum diterbitkan.</p>
+                            </div>
+                            <div class="sync-bar-actions">
+                                <label class="file-btn btn-sm" for="importFile">Impor JSON</label>
+                                <input id="importFile" type="file" accept="application/json,.json" class="sr-only">
+                                <button id="connectGithubFromDashBtn" class="btn btn-secondary btn-sm"
+                                    type="button">Sambungkan GitHub Token</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: PRODUK -->
+                <section id="view-produk" class="view-section hidden" aria-labelledby="headingProduk">
+                    <div class="page-heading">
+                        <div>
+                            <h2 id="headingProduk">Produk</h2>
+                            <p>Ubah harga atau urutan langsung di tabel, atau klik <strong>Edit</strong> untuk mengubah
+                                detail lengkap.</p>
+                        </div>
+                        <div class="page-heading-actions">
+                            <button id="addProductBtn" class="btn btn-primary" type="button">+ Tambah Produk</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="filter-grid">
+                            <div class="field">
+                                <label for="filterSearch">Cari menu</label>
+                                <input id="filterSearch" type="search"
+                                    placeholder="Ketik nama, kategori, atau deskripsi...">
+                            </div>
+                            <div class="field">
+                                <label for="categoryFilter">Filter kategori</label>
+                                <select id="categoryFilter">
+                                    <option value="">Semua kategori</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="statusFilter">Filter status</label>
+                                <select id="statusFilter">
+                                    <option value="all">Semua status</option>
+                                    <option value="active">Aktif saja</option>
+                                    <option value="inactive">Nonaktif saja</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="bulk-toolbar" aria-label="Aksi massal produk">
+                            <div class="bulk-left">
+                                <button id="bulkSelectAllBtn" class="btn btn-secondary btn-sm" type="button">Pilih
+                                    semua</button>
+                                <button id="bulkClearBtn" class="btn btn-secondary btn-sm" type="button">Batal
+                                    pilih</button>
+                                <span id="bulkSelectedCount" class="bulk-count">0 dipilih</span>
+                            </div>
+                            <div class="bulk-right">
+                                <button id="bulkActivateBtn" class="btn btn-secondary btn-sm" type="button"
+                                    disabled>Aktifkan</button>
+                                <button id="bulkDeactivateBtn" class="btn btn-secondary btn-sm" type="button"
+                                    disabled>Nonaktifkan</button>
+                                <button id="bulkDeleteBtn" class="btn btn-danger btn-sm" type="button"
+                                    disabled>Hapus</button>
+                            </div>
+                        </div>
+
+                        <p id="listStatus" class="muted" style="margin-bottom:10px">Memuat daftar menu...</p>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th class="col-check">
+                                            <input id="headerCheckAll" type="checkbox"
+                                                aria-label="Pilih semua produk yang tampil">
+                                        </th>
+                                        <th>Menu</th>
+                                        <th>Kategori</th>
+                                        <th>Harga (Rp)</th>
+                                        <th>Urutan</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productRows"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: KATEGORI -->
+                <section id="view-kategori" class="view-section hidden" aria-labelledby="headingKategori">
+                    <div class="page-heading">
+                        <div>
+                            <h2 id="headingKategori">Kategori</h2>
+                            <p>Atur urutan tab kategori yang tampil di halaman katalog publik.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <form id="addCategoryForm" class="category-add-bar">
+                            <input id="newCategoryInput" type="text" maxlength="80"
+                                placeholder="Nama kategori baru (contoh: Paket Hemat)" required>
+                            <button class="btn btn-primary" type="submit">+ Tambah Kategori</button>
+                        </form>
+                        <div id="categoryRows" class="category-list-admin"></div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: PENGATURAN -->
+                <section id="view-pengaturan" class="view-section hidden" aria-labelledby="headingPengaturan">
+                    <div class="page-heading">
+                        <div>
+                            <h2 id="headingPengaturan">Pengaturan</h2>
+                            <p>Kelola info outlet publik, tombol kontak, dan koneksi publikasi langsung ke GitHub.</p>
+                        </div>
+                    </div>
+
+                    <form id="outletForm" class="card">
+                        <div class="card-head">
+                            <h3>Info Gerai &amp; Kontak Publik</h3>
+                            <span class="muted">Link medsos yang kosong otomatis disembunyikan di katalog</span>
+                        </div>
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="outletName">Nama outlet</label>
+                                <input id="outletName" type="text" maxlength="80" required>
+                            </div>
+                            <div class="field">
+                                <label for="outletBranch">Nama cabang</label>
+                                <input id="outletBranch" type="text" maxlength="120">
+                            </div>
+                            <div class="field">
+                                <label for="outletAddress">Alamat singkat</label>
+                                <input id="outletAddress" type="text" maxlength="200">
+                            </div>
+                            <div class="field">
+                                <label for="outletHours">Jam buka</label>
+                                <input id="outletHours" type="text" maxlength="100"
+                                    placeholder="Buka setiap hari 09.00 - 21.00">
+                            </div>
+                            <div class="field">
+                                <label for="outletWhatsapp">Nomor WhatsApp (format 62... atau 08...)</label>
+                                <input id="outletWhatsapp" type="text" inputmode="numeric" maxlength="24"
+                                    placeholder="6287716211819">
+                            </div>
+                            <div class="field">
+                                <label for="outletWaMessage">Pesan default WhatsApp</label>
+                                <input id="outletWaMessage" type="text" maxlength="250">
+                            </div>
+                            <div class="field">
+                                <label for="outletMaps">Link Google Maps</label>
+                                <input id="outletMaps" type="url" maxlength="500"
+                                    placeholder="https://maps.app.goo.gl/...">
+                            </div>
+                            <div class="field">
+                                <label for="outletInstagram">Link Instagram (opsional)</label>
+                                <input id="outletInstagram" type="url" maxlength="300"
+                                    placeholder="https://instagram.com/rckstubun">
+                            </div>
+                            <div class="field">
+                                <label for="outletTiktok">Link TikTok (opsional)</label>
+                                <input id="outletTiktok" type="url" maxlength="300"
+                                    placeholder="https://tiktok.com/@...">
+                            </div>
+                            <div class="field">
+                                <label for="outletFacebook">Link Facebook (opsional)</label>
+                                <input id="outletFacebook" type="url" maxlength="300"
+                                    placeholder="https://facebook.com/...">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" type="submit">Simpan Info Gerai ke Draft</button>
+                        </div>
+                    </form>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>Publikasi Langsung ke GitHub</h3>
+                            <span id="ghConnectionPill" class="status-pill inactive">Belum terhubung</span>
+                        </div>
+                        <div class="connection-box">
+                            <div>
+                                <strong id="ghConnectionTitle">Mode Lokal (Unduh JSON Manual)</strong>
+                                <p id="ghConnectionDesc" class="muted" style="margin-top:2px">Sambungkan Fine-Grained
+                                    PAT agar tombol Terbitkan langsung membuat commit ke GitHub.</p>
+                            </div>
+                            <button id="disconnectGithubBtn" class="btn btn-danger btn-sm hidden" type="button">Putuskan
+                                Token</button>
+                        </div>
+
+                        <form id="settingsGithubForm" class="form-grid">
+                            <div class="field form-span">
+                                <label for="setGhToken">GitHub Personal Access Token</label>
+                                <input id="setGhToken" type="password" autocomplete="off"
+                                    placeholder="Tempel token baru (github_pat_...)">
+                            </div>
+                            <div class="field">
+                                <label for="setGhOwner">Owner</label>
+                                <input id="setGhOwner" type="text" value="mfxnan" required>
+                            </div>
+                            <div class="field">
+                                <label for="setGhRepo">Repository</label>
+                                <input id="setGhRepo" type="text" value="menu" required>
+                            </div>
+                            <div class="field">
+                                <label for="setGhBranch">Branch</label>
+                                <input id="setGhBranch" type="text" value="gh-pages" required>
+                            </div>
+                            <div class="field">
+                                <label for="setGhPath">Path file JSON</label>
+                                <input id="setGhPath" type="text" value="data/menu.json" required>
+                            </div>
+                            <div class="form-span form-actions" style="margin-top:4px">
+                                <button id="saveGithubSettingsBtn" class="btn btn-secondary" type="submit">Verifikasi
+                                    &amp; Sambungkan</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
             </div>
-            <div id="listStatus" class="status">Memuat daftar menu...</div>
-            <div class="tablewrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Menu</th>
-                            <th>Kategori</th>
-                            <th>Harga cepat (Rp)</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="rows"></tbody>
-                </table>
+        </main>
+    </div>
+
+    <!-- PRODUCT ADD / EDIT MODAL -->
+    <div id="productModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+        aria-labelledby="productModalTitle">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="productModalTitle">Tambah Produk</h3>
+                <button id="closeProductModalBtn" class="icon-btn" type="button" aria-label="Tutup dialog">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
             </div>
-        </section>
-    </main>
+
+            <form id="productForm">
+                <input id="itemId" type="hidden">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="itemName">Nama menu</label>
+                        <input id="itemName" type="text" maxlength="120" placeholder="Contoh: Paket Rocket 1" required>
+                    </div>
+                    <div class="field">
+                        <label for="itemCategory">Kategori</label>
+                        <input id="itemCategory" type="text" list="categorySuggestions" maxlength="80"
+                            placeholder="Pilih atau ketik kategori" required>
+                        <datalist id="categorySuggestions"></datalist>
+                    </div>
+                    <div class="field">
+                        <label for="itemPrice">Harga (Rp)</label>
+                        <input id="itemPrice" type="number" min="0" step="500" placeholder="15000" required>
+                    </div>
+                    <div class="field">
+                        <label for="itemSortOrder">Urutan tampil</label>
+                        <input id="itemSortOrder" type="number" min="0" step="1" value="100">
+                    </div>
+                    <div class="field form-span">
+                        <label for="itemDescription">Deskripsi</label>
+                        <input id="itemDescription" type="text" maxlength="300"
+                            placeholder="Contoh: Sayap + nasi + es teh">
+                    </div>
+                    <div class="form-span image-editor-row">
+                        <div style="display:flex;flex-direction:column;gap:10px">
+                            <div class="field">
+                                <label for="itemImageUrl">Path / URL gambar (opsional)</label>
+                                <input id="itemImageUrl" type="text" maxlength="500"
+                                    placeholder="img/nama-file.webp atau https://...">
+                            </div>
+                            <div class="field">
+                                <label for="itemSearchTerms">Kata pencarian tambahan (opsional)</label>
+                                <input id="itemSearchTerms" type="text" maxlength="300"
+                                    placeholder="Contoh: ayam geprek pedas nasi">
+                            </div>
+                        </div>
+                        <div id="imagePreviewBox" class="preview-box">
+                            <span class="muted">Pratinjau gambar</span>
+                        </div>
+                    </div>
+                    <div class="field form-span">
+                        <label class="checkbox-inline">
+                            <input id="itemActive" type="checkbox" checked>
+                            <span>Tampilkan di katalog publik (Aktif)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions" style="justify-content:flex-end">
+                    <button id="cancelProductModalBtn" class="btn btn-secondary" type="button">Batal</button>
+                    <button id="saveProductBtn" class="btn btn-primary" type="submit">Simpan Produk</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </body>
 
 </html>

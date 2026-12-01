@@ -1,6 +1,8 @@
 (() => {
     const DATA_URL = 'data/menu.json';
     const DRAFT_STORAGE_KEY = 'rc-ks-tubun-menus-draft-v1';
+    const AUTH_STORAGE_KEY = 'rc-ks-tubun-admin-auth-v1';
+    const VALID_VIEWS = ['ringkasan', 'produk', 'kategori', 'pengaturan'];
 
     const DEFAULT_CATEGORY_ORDER = [
         'Paket Promo',
@@ -34,14 +36,15 @@
         facebook_url: ''
     };
 
+    const DEFAULT_GH = {
+        owner: 'mfxnan',
+        repo: 'menu',
+        branch: 'gh-pages',
+        path: 'data/menu.json'
+    };
+
     const $ = id => document.getElementById(id);
     const fmt = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
-    const msg = (id, text) => {
-        const el = $(id);
-        if (!el) return;
-        el.textContent = text;
-        el.classList.remove('hidden');
-    };
 
     let state = {
         updated_at: new Date().toISOString(),
@@ -49,11 +52,74 @@
         category_order: [...DEFAULT_CATEGORY_ORDER],
         menus: []
     };
-    let dirtyCount = 0;
 
+    let dirtyCount = 0;
+    let currentView = 'ringkasan';
+    let selectedIds = new Set();
+    let isPublishing = false;
+    let authSession = null; // { mode: 'github' | 'local', token?, owner?, repo?, branch?, path?, userLogin?, avatarUrl?, remember? }
+
+    /* ===========================
+       HELPERS
+       =========================== */
     function generateId() {
         if (window.crypto?.randomUUID) return window.crypto.randomUUID();
         return `menu-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function encodeUtf8Base64(text) {
+        const bytes = new TextEncoder().encode(text);
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+            binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+    }
+
+    function safePreviewUrl(url) {
+        if (!url) return '';
+        try {
+            const parsed = new URL(url, window.location.href);
+            return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '';
+        } catch {
+            return '';
+        }
+    }
+
+    function normalizeWhatsapp(raw) {
+        const digits = String(raw || '').replace(/\D/g, '');
+        if (!digits) return '';
+        if (digits.startsWith('0')) return '62' + digits.slice(1);
+        if (digits.startsWith('8')) return '62' + digits;
+        return digits;
+    }
+
+    function formatDateTime(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '—';
+        return d.toLocaleString('id-ID', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+
+    function showNotice(kind, text) {
+        const wrap = $('noticeWrap');
+        const box = $('noticeBox');
+        const textEl = $('noticeText');
+        if (!wrap || !box || !textEl) return;
+        box.className = `notice ${kind}`;
+        textEl.textContent = text;
+        wrap.classList.remove('hidden');
+    }
+
+    function hideNotice() {
+        $('noticeWrap')?.classList.add('hidden');
     }
 
     function normalizeItem(raw) {
@@ -84,7 +150,7 @@
             updated_at: payload?.updated_at || new Date().toISOString(),
             outlet: { ...DEFAULT_OUTLET, ...(payload?.outlet || {}) },
             category_order: Array.isArray(payload?.category_order) && payload.category_order.length
-                ? payload.category_order.map(c => String(c).trim()).filter(Boolean)
+                ? [...new Set(payload.category_order.map(c => String(c).trim()).filter(Boolean))]
                 : [...DEFAULT_CATEGORY_ORDER],
             menus: Array.isArray(payload?.menus)
                 ? payload.menus.map(normalizeItem).filter(x => x.name)
@@ -92,59 +158,387 @@
         };
     }
 
-    function updateDraftBadge() {
-        const badge = $('draftBadge');
-        if (dirtyCount > 0) {
-            badge.textContent = `${dirtyCount} perubahan belum diunduh`;
-            badge.classList.add('dirty');
-        } else {
-            badge.textContent = 'Data sesuai situs';
-            badge.classList.remove('dirty');
+    function getAllCategories() {
+        const set = new Set([...state.category_order, ...state.menus.map(m => m.category).filter(Boolean)]);
+        return [...set];
+    }
+
+    /* ===========================
+       STORAGE: DRAFT & AUTH
+       =========================== */
+    function loadStoredAuth() {
+        for (const store of [localStorage, sessionStorage]) {
+            try {
+                const raw = store.getItem(AUTH_STORAGE_KEY);
+                if (!raw) continue;
+                const parsed = JSON.parse(raw);
+                if (parsed && (parsed.mode === 'local' || (parsed.mode === 'github' && parsed.token))) {
+                    return parsed;
+                }
+            } catch {
+                // Ignore corrupted storage
+            }
+        }
+        return null;
+    }
+
+    function saveStoredAuth(session) {
+        authSession = session;
+        try {
+            localStorage.removeItem(AUTH_STORAGE_KEY);
+            sessionStorage.removeItem(AUTH_STORAGE_KEY);
+            if (!session) return;
+            const target = session.remember !== false ? localStorage : sessionStorage;
+            target.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
+        } catch {
+            // Ignore private mode storage errors
         }
     }
 
     function persistDraft(markDirty = true) {
         state.updated_at = new Date().toISOString();
         if (markDirty) dirtyCount += 1;
-        updateDraftBadge();
         try {
             localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ state, dirtyCount }));
         } catch {
-            // Ignore quota errors in private mode
+            // Ignore quota errors
         }
+        renderChrome();
+        renderSummary();
     }
 
     function clearStoredDraft() {
         dirtyCount = 0;
-        updateDraftBadge();
         try {
             localStorage.removeItem(DRAFT_STORAGE_KEY);
         } catch {
             // Ignore
         }
+        renderChrome();
     }
 
-    function fillOutletForm() {
-        const o = state.outlet;
-        $('outletName').value = o.name || '';
-        $('outletBranch').value = o.branch || '';
-        $('outletAddress').value = o.address || '';
-        $('outletHours').value = o.hours || '';
-        $('outletWhatsapp').value = o.whatsapp || '';
-        $('outletWaMessage').value = o.whatsapp_message || '';
-        $('outletMaps').value = o.maps_url || '';
-        $('outletInstagram').value = o.instagram_url || '';
-        $('outletTiktok').value = o.tiktok_url || '';
-        $('outletFacebook').value = o.facebook_url || '';
+    /* ===========================
+       GITHUB API (DIRECT PUBLISH)
+       =========================== */
+    function ghHeaders(token) {
+        return {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${token}`,
+            'X-GitHub-Api-Version': '2022-11-28'
+        };
     }
 
-    function getAllCategories() {
-        const set = new Set([...state.category_order, ...state.menus.map(m => m.category).filter(Boolean)]);
-        return [...set];
+    async function verifyGithubConnection({ token, owner, repo, branch, path }) {
+        const cleanOwner = owner.trim();
+        const cleanRepo = repo.trim();
+        const cleanBranch = branch.trim();
+        const cleanPath = path.trim().replace(/^\/+/, '');
+        const cleanToken = token.trim();
+
+        if (!cleanToken || !cleanOwner || !cleanRepo || !cleanBranch || !cleanPath) {
+            throw new Error('Lengkapi token, owner, repo, branch, dan path file JSON.');
+        }
+
+        const repoRes = await fetch(
+            `https://api.github.com/repos/${encodeURIComponent(cleanOwner)}/${encodeURIComponent(cleanRepo)}`,
+            { headers: ghHeaders(cleanToken), cache: 'no-store' }
+        );
+        if (repoRes.status === 401) {
+            throw new Error('Token GitHub tidak valid atau sudah kedaluwarsa (HTTP 401).');
+        }
+        if (repoRes.status === 404) {
+            throw new Error(`Repositori "${cleanOwner}/${cleanRepo}" tidak ditemukan atau tidak diberi akses pada token ini.`);
+        }
+        if (!repoRes.ok) {
+            throw new Error(`Gagal memverifikasi repositori di GitHub (HTTP ${repoRes.status}).`);
+        }
+
+        const repoData = await repoRes.json();
+        if (repoData?.permissions && repoData.permissions.push === false) {
+            throw new Error('Token tidak memiliki izin tulis (Contents: Read and write) ke repositori ini.');
+        }
+
+        const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
+        const fileRes = await fetch(
+            `https://api.github.com/repos/${encodeURIComponent(cleanOwner)}/${encodeURIComponent(cleanRepo)}/contents/${encodedPath}?ref=${encodeURIComponent(cleanBranch)}`,
+            { headers: ghHeaders(cleanToken), cache: 'no-store' }
+        );
+        if (!fileRes.ok && fileRes.status !== 404) {
+            throw new Error(`Gagal memeriksa branch "${cleanBranch}" / path "${cleanPath}" (HTTP ${fileRes.status}).`);
+        }
+
+        let userLogin = cleanOwner;
+        let avatarUrl = '';
+        try {
+            const userRes = await fetch('https://api.github.com/user', {
+                headers: ghHeaders(cleanToken),
+                cache: 'no-store'
+            });
+            if (userRes.ok) {
+                const userData = await userRes.json();
+                if (userData?.login) userLogin = userData.login;
+                if (userData?.avatar_url) avatarUrl = userData.avatar_url;
+            }
+        } catch {
+            // Fine-grained PAT without user scope is completely valid
+        }
+
+        return {
+            mode: 'github',
+            token: cleanToken,
+            owner: cleanOwner,
+            repo: cleanRepo,
+            branch: cleanBranch,
+            path: cleanPath,
+            userLogin,
+            avatarUrl
+        };
     }
 
+    async function publishToGithub() {
+        if (!authSession || authSession.mode !== 'github' || !authSession.token) {
+            showNotice('error', 'Hubungkan GitHub Token terlebih dahulu di menu Pengaturan.');
+            return;
+        }
+        if (isPublishing) return;
+
+        isPublishing = true;
+        const btn = $('publishGithubBtn');
+        const originalText = btn.querySelector('span')?.textContent || 'Terbitkan ke GitHub';
+        btn.disabled = true;
+        if (btn.querySelector('span')) btn.querySelector('span').textContent = 'Menerbitkan...';
+
+        try {
+            const { token, owner, repo, branch, path } = authSession;
+            const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+            const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+
+            let existingSha;
+            const getRes = await fetch(`${endpoint}?ref=${encodeURIComponent(branch)}`, {
+                headers: ghHeaders(token),
+                cache: 'no-store'
+            });
+            if (getRes.ok) {
+                const existing = await getRes.json();
+                existingSha = existing.sha;
+            } else if (getRes.status === 401 || getRes.status === 403) {
+                throw new Error('Token ditolak oleh GitHub. Periksa kembali izin Contents: Read and write.');
+            } else if (getRes.status !== 404) {
+                throw new Error(`Gagal membaca versi terbaru di GitHub (HTTP ${getRes.status}).`);
+            }
+
+            state.updated_at = new Date().toISOString();
+            const jsonText = JSON.stringify(state, null, 2) + '\n';
+            const body = {
+                message: `Update ${path} via static admin (${state.menus.length} menu)`,
+                content: encodeUtf8Base64(jsonText),
+                branch
+            };
+            if (existingSha) body.sha = existingSha;
+
+            const putRes = await fetch(endpoint, {
+                method: 'PUT',
+                headers: { ...ghHeaders(token), 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+
+            if (putRes.status === 409) {
+                throw new Error('Konflik versi di GitHub (HTTP 409). Klik "Terbitkan ke GitHub" sekali lagi atau muat ulang data.');
+            }
+            if (putRes.status === 401 || putRes.status === 403) {
+                throw new Error('Akses ditolak (HTTP ' + putRes.status + '). Pastikan token memiliki izin Contents: Read and write untuk repo ini.');
+            }
+            if (!putRes.ok) {
+                let detail = `HTTP ${putRes.status}`;
+                try {
+                    const errJson = await putRes.json();
+                    if (errJson?.message) detail = errJson.message;
+                } catch {
+                    // ignore
+                }
+                throw new Error(`Gagal menyimpan ke GitHub: ${detail}`);
+            }
+
+            const result = await putRes.json();
+            const shortSha = result?.commit?.sha ? result.commit.sha.slice(0, 7) : '';
+
+            dirtyCount = 0;
+            try {
+                localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ state, dirtyCount: 0 }));
+            } catch {
+                // ignore
+            }
+            renderChrome();
+            renderSummary();
+            showNotice(
+                'success',
+                `Berhasil diterbitkan ke ${owner}/${repo} (${branch})${shortSha ? ` · commit ${shortSha}` : ''}! Situs akan otomatis ter-update dalam ±30 detik.`
+            );
+        } catch (error) {
+            showNotice('error', error.message || 'Gagal menerbitkan perubahan ke GitHub.');
+        } finally {
+            isPublishing = false;
+            btn.disabled = false;
+            if (btn.querySelector('span')) btn.querySelector('span').textContent = originalText;
+        }
+    }
+
+    function downloadJson() {
+        state.updated_at = new Date().toISOString();
+        const blob = new Blob([JSON.stringify(state, null, 2) + '\n'], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'menu.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+
+        dirtyCount = 0;
+        try {
+            localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ state, dirtyCount: 0 }));
+        } catch {
+            // ignore
+        }
+        renderChrome();
+        renderSummary();
+        showNotice('success', 'File menu.json berhasil diunduh! Unggah ke folder data/menu.json di GitHub untuk menerbitkan perubahan.');
+    }
+
+    /* ===========================
+       NAVIGATION & SHELL RENDERING
+       =========================== */
+    function setView(viewName, updateHash = true) {
+        const next = VALID_VIEWS.includes(viewName) ? viewName : 'ringkasan';
+        currentView = next;
+        VALID_VIEWS.forEach(name => {
+            $(`view-${name}`)?.classList.toggle('hidden', name !== next);
+        });
+        document.querySelectorAll('.nav-item[data-nav]').forEach(link => {
+            link.classList.toggle('active', link.dataset.nav === next);
+        });
+        if (updateHash && window.location.hash !== `#${next}`) {
+            window.location.hash = `#${next}`;
+        }
+    }
+
+    function syncViewFromHash() {
+        const hash = window.location.hash.replace(/^#\/?/, '').trim();
+        setView(VALID_VIEWS.includes(hash) ? hash : 'ringkasan', false);
+    }
+
+    function renderChrome() {
+        const storeName = state.outlet.name || 'ROCKET CHICKEN';
+        const branchName = state.outlet.branch || 'Outlet KS Tubun';
+        const isGithub = authSession?.mode === 'github';
+
+        $('loginOutletName').textContent = storeName;
+        $('loginOutletBranch').textContent = `${branchName} · Panel Statis JSON`;
+        $('sidebarStoreName').textContent = storeName;
+        $('sidebarBranch').textContent = `ADMIN · ${branchName.split('-')[0].trim()}`;
+        $('topbarStoreName').textContent = storeName;
+        $('topbarBranchName').textContent = branchName;
+
+        $('navProductCount').textContent = String(state.menus.length);
+        $('navCategoryCount').textContent = String(getAllCategories().length);
+
+        const badge = $('draftBadge');
+        if (dirtyCount > 0) {
+            badge.textContent = `${dirtyCount} perubahan belum terbit`;
+            badge.classList.add('dirty');
+        } else {
+            badge.textContent = 'Data sesuai situs';
+            badge.classList.remove('dirty');
+        }
+
+        const publishBtn = $('publishGithubBtn');
+        const downloadBtn = $('downloadJsonBtn');
+        const connectFromDashBtn = $('connectGithubFromDashBtn');
+
+        if (isGithub) {
+            publishBtn.classList.remove('hidden');
+            downloadBtn.className = 'btn btn-secondary btn-sm';
+            connectFromDashBtn.textContent = 'Kelola Koneksi GitHub';
+        } else {
+            publishBtn.classList.add('hidden');
+            downloadBtn.className = 'btn btn-primary btn-sm';
+            connectFromDashBtn.textContent = 'Sambungkan GitHub Token';
+        }
+
+        const avatarEl = $('userAvatar');
+        avatarEl.replaceChildren();
+        if (isGithub && authSession.avatarUrl && safePreviewUrl(authSession.avatarUrl)) {
+            const img = document.createElement('img');
+            img.src = safePreviewUrl(authSession.avatarUrl);
+            img.alt = '';
+            avatarEl.append(img);
+        } else {
+            const initial = isGithub
+                ? (authSession.userLogin || 'G').slice(0, 1).toUpperCase()
+                : 'L';
+            avatarEl.textContent = initial;
+        }
+        $('userNameLabel').textContent = isGithub
+            ? `@${authSession.userLogin || authSession.owner}`
+            : 'Mode Lokal';
+
+        // GitHub status inside Settings view
+        const pill = $('ghConnectionPill');
+        const title = $('ghConnectionTitle');
+        const desc = $('ghConnectionDesc');
+        const disconnectBtn = $('disconnectGithubBtn');
+
+        if (isGithub) {
+            pill.textContent = 'Terhubung';
+            pill.className = 'status-pill active';
+            title.textContent = `Terhubung ke ${authSession.owner}/${authSession.repo} (${authSession.branch})`;
+            desc.textContent = `Target file: ${authSession.path}. Klik "Terbitkan ke GitHub" di atas untuk commit langsung.`;
+            disconnectBtn.classList.remove('hidden');
+            $('setGhOwner').value = authSession.owner;
+            $('setGhRepo').value = authSession.repo;
+            $('setGhBranch').value = authSession.branch;
+            $('setGhPath').value = authSession.path;
+        } else {
+            pill.textContent = 'Belum terhubung';
+            pill.className = 'status-pill inactive';
+            title.textContent = 'Mode Lokal (Unduh menu.json Manual)';
+            desc.textContent = 'Sambungkan Fine-Grained PAT agar tombol Terbitkan langsung membuat commit ke GitHub.';
+            disconnectBtn.classList.add('hidden');
+        }
+    }
+
+    function renderSummary() {
+        const activeCount = state.menus.filter(m => m.active).length;
+        const inactiveCount = state.menus.length - activeCount;
+        const categories = getAllCategories();
+        const isGithub = authSession?.mode === 'github';
+
+        $('statActive').textContent = String(activeCount);
+        $('statInactive').textContent = String(inactiveCount);
+        $('statCategories').textContent = String(categories.length);
+        $('statDraft').textContent = String(dirtyCount);
+        $('statSyncMode').textContent = isGithub
+            ? `GitHub: ${authSession.owner}/${authSession.repo}`
+            : 'Mode lokal (unduh JSON)';
+
+        $('summaryStoreTitle').textContent = `${state.outlet.name || 'ROCKET CHICKEN'} · ${state.outlet.branch || ''}`.replace(/\s*·\s*$/, '');
+        $('summaryAddress').textContent = state.outlet.address || 'Alamat belum diatur';
+        $('summaryHours').textContent = state.outlet.hours || '—';
+        $('summaryWa').textContent = state.outlet.whatsapp ? `+${state.outlet.whatsapp}` : 'Belum diatur';
+        $('summaryIg').textContent = state.outlet.instagram_url
+            ? state.outlet.instagram_url.replace(/^https?:\/\/(www\.)?/, '')
+            : 'Belum diatur';
+        $('summaryUpdated').textContent = formatDateTime(state.updated_at);
+
+        $('syncModeDesc').textContent = isGithub
+            ? `Terhubung ke ${authSession.owner}/${authSession.repo} (${authSession.branch} → ${authSession.path}). Perubahan draft dapat langsung diterbitkan.`
+            : 'Mode lokal aktif. Setelah selesai mengedit, klik "Unduh menu.json" lalu unggah ke folder data/ di GitHub, atau sambungkan GitHub Token.';
+    }
+
+    /* ===========================
+       PRODUCTS VIEW
+       =========================== */
     function refreshCategoryControls() {
         const categories = getAllCategories();
+
         const datalist = $('categorySuggestions');
         datalist.replaceChildren();
         categories.forEach(cat => {
@@ -169,20 +563,266 @@
         if (categories.includes(current)) select.value = current;
     }
 
-    function safePreviewUrl(url) {
-        if (!url) return '';
-        try {
-            const parsed = new URL(url, window.location.href);
-            return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '';
-        } catch {
-            return '';
-        }
+    function getFilteredProducts() {
+        const q = $('filterSearch').value.toLocaleLowerCase('id-ID').trim();
+        const catFilter = $('categoryFilter').value;
+        const statusFilter = $('statusFilter').value;
+
+        return state.menus
+            .filter(item => {
+                if (catFilter && item.category !== catFilter) return false;
+                if (statusFilter === 'active' && !item.active) return false;
+                if (statusFilter === 'inactive' && item.active) return false;
+                if (!q) return true;
+                const text = `${item.name} ${item.category} ${item.description} ${item.search_terms}`.toLocaleLowerCase('id-ID');
+                return text.includes(q);
+            })
+            .sort((a, b) => {
+                if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+                return a.name.localeCompare(b.name, 'id', { sensitivity: 'base' });
+            });
     }
 
+    function updateBulkBar(visibleItems) {
+        const existingIds = new Set(state.menus.map(m => m.id));
+        selectedIds = new Set([...selectedIds].filter(id => existingIds.has(id)));
+
+        const count = selectedIds.size;
+        $('bulkSelectedCount').textContent = `${count} dipilih`;
+        $('bulkActivateBtn').disabled = count === 0;
+        $('bulkDeactivateBtn').disabled = count === 0;
+        $('bulkDeleteBtn').disabled = count === 0;
+        $('bulkClearBtn').disabled = count === 0;
+
+        const visibleIds = visibleItems.map(i => i.id);
+        const allVisibleSelected = visibleIds.length > 0 && visibleIds.every(id => selectedIds.has(id));
+        $('bulkSelectAllBtn').disabled = visibleIds.length === 0 || allVisibleSelected;
+        $('headerCheckAll').checked = allVisibleSelected;
+        $('headerCheckAll').indeterminate = !allVisibleSelected && visibleIds.some(id => selectedIds.has(id));
+    }
+
+    function makeEmptyThumb() {
+        const div = document.createElement('div');
+        div.className = 'menu-thumb-empty';
+        div.textContent = 'No img';
+        return div;
+    }
+
+    function renderProducts() {
+        const filtered = getFilteredProducts();
+        const activeCount = state.menus.filter(m => m.active).length;
+        $('listStatus').textContent = `Menampilkan ${filtered.length} dari ${state.menus.length} produk (${activeCount} aktif, ${state.menus.length - activeCount} nonaktif).`;
+
+        updateBulkBar(filtered);
+
+        const tbody = $('productRows');
+        tbody.replaceChildren();
+
+        if (!filtered.length) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 7;
+            td.className = 'empty-row';
+            td.textContent = 'Tidak ada produk yang cocok dengan filter.';
+            tr.append(td);
+            tbody.append(tr);
+            return;
+        }
+
+        filtered.forEach(item => {
+            const tr = document.createElement('tr');
+            const isSelected = selectedIds.has(item.id);
+            if (isSelected) tr.classList.add('selected-row');
+
+            // Checkbox
+            const tdCheck = document.createElement('td');
+            tdCheck.className = 'col-check';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = isSelected;
+            cb.setAttribute('aria-label', `Pilih ${item.name}`);
+            cb.addEventListener('change', () => {
+                if (cb.checked) selectedIds.add(item.id);
+                else selectedIds.delete(item.id);
+                tr.classList.toggle('selected-row', cb.checked);
+                updateBulkBar(getFilteredProducts());
+            });
+            tdCheck.append(cb);
+
+            // Menu photo + title + desc
+            const tdMenu = document.createElement('td');
+            const wrap = document.createElement('div');
+            wrap.className = 'menu-cell';
+            const previewUrl = safePreviewUrl(item.image_url);
+            if (previewUrl) {
+                const img = document.createElement('img');
+                img.className = 'menu-thumb';
+                img.src = previewUrl;
+                img.alt = '';
+                img.loading = 'lazy';
+                img.onerror = () => img.replaceWith(makeEmptyThumb());
+                wrap.append(img);
+            } else {
+                wrap.append(makeEmptyThumb());
+            }
+            const copy = document.createElement('div');
+            const title = document.createElement('span');
+            title.className = 'menu-title';
+            title.textContent = item.name;
+            const desc = document.createElement('span');
+            desc.className = 'menu-desc';
+            desc.textContent = item.description || '—';
+            copy.append(title, desc);
+            wrap.append(copy);
+            tdMenu.append(wrap);
+
+            // Category
+            const tdCat = document.createElement('td');
+            const badge = document.createElement('span');
+            badge.className = 'cat-badge';
+            badge.textContent = item.category;
+            tdCat.append(badge);
+
+            // Inline price
+            const tdPrice = document.createElement('td');
+            const priceInput = document.createElement('input');
+            priceInput.type = 'number';
+            priceInput.min = '0';
+            priceInput.step = '500';
+            priceInput.className = 'inline-price';
+            priceInput.value = String(item.price);
+            priceInput.setAttribute('aria-label', `Harga ${item.name}`);
+            priceInput.addEventListener('change', () => {
+                const nextPrice = Number(priceInput.value);
+                if (priceInput.value === '' || !Number.isSafeInteger(nextPrice) || nextPrice < 0) {
+                    priceInput.value = String(item.price);
+                    showNotice('error', `Harga "${item.name}" harus bilangan bulat 0 atau lebih.`);
+                    return;
+                }
+                if (nextPrice !== item.price) {
+                    item.price = nextPrice;
+                    item.updated_at = new Date().toISOString();
+                    persistDraft(true);
+                    showNotice('success', `Harga "${item.name}" diubah menjadi ${fmt(nextPrice)} di draft.`);
+                }
+            });
+            tdPrice.append(priceInput);
+
+            // Inline sort_order
+            const tdOrder = document.createElement('td');
+            const orderInput = document.createElement('input');
+            orderInput.type = 'number';
+            orderInput.min = '0';
+            orderInput.step = '10';
+            orderInput.className = 'inline-order';
+            orderInput.value = String(item.sort_order ?? 100);
+            orderInput.setAttribute('aria-label', `Urutan ${item.name}`);
+            orderInput.addEventListener('change', () => {
+                const nextOrder = Number(orderInput.value);
+                if (orderInput.value === '' || !Number.isFinite(nextOrder) || nextOrder < 0) {
+                    orderInput.value = String(item.sort_order ?? 100);
+                    return;
+                }
+                const rounded = Math.round(nextOrder);
+                if (rounded !== item.sort_order) {
+                    item.sort_order = rounded;
+                    item.updated_at = new Date().toISOString();
+                    persistDraft(true);
+                    renderProducts();
+                    showNotice('success', `Urutan "${item.name}" diubah ke ${rounded} di draft.`);
+                }
+            });
+            tdOrder.append(orderInput);
+
+            // Status
+            const tdStatus = document.createElement('td');
+            const pill = document.createElement('span');
+            pill.className = `status-pill ${item.active ? 'active' : 'inactive'}`;
+            pill.textContent = item.active ? 'Aktif' : 'Nonaktif';
+            tdStatus.append(pill);
+
+            // Row actions
+            const tdAct = document.createElement('td');
+            const actWrap = document.createElement('div');
+            actWrap.className = 'row-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'btn btn-secondary btn-sm';
+            editBtn.textContent = 'Edit';
+            editBtn.addEventListener('click', () => openProductModal(item));
+
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = 'btn btn-secondary btn-sm';
+            toggleBtn.textContent = item.active ? 'Nonaktifkan' : 'Aktifkan';
+            toggleBtn.addEventListener('click', () => {
+                item.active = !item.active;
+                item.updated_at = new Date().toISOString();
+                persistDraft(true);
+                renderProducts();
+                renderCategories();
+                showNotice('success', `"${item.name}" sekarang ${item.active ? 'Aktif' : 'Nonaktif'} di draft.`);
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-danger btn-sm';
+            delBtn.textContent = 'Hapus';
+            delBtn.addEventListener('click', () => {
+                if (!confirm(`Hapus permanen "${item.name}" dari daftar menu?`)) return;
+                state.menus = state.menus.filter(m => m.id !== item.id);
+                selectedIds.delete(item.id);
+                persistDraft(true);
+                refreshCategoryControls();
+                renderProducts();
+                renderCategories();
+                showNotice('success', `"${item.name}" dihapus dari draft.`);
+            });
+
+            actWrap.append(editBtn, toggleBtn, delBtn);
+            tdAct.append(actWrap);
+
+            tr.append(tdCheck, tdMenu, tdCat, tdPrice, tdOrder, tdStatus, tdAct);
+            tbody.append(tr);
+        });
+    }
+
+    function runBulkAction(action) {
+        const ids = [...selectedIds];
+        if (!ids.length) return;
+        const label = action === 'delete' ? 'Hapus permanen' : action === 'activate' ? 'Aktifkan' : 'Nonaktifkan';
+        if (!confirm(`${label} ${ids.length} produk terpilih?`)) return;
+
+        const now = new Date().toISOString();
+        const idSet = new Set(ids);
+        if (action === 'delete') {
+            state.menus = state.menus.filter(m => !idSet.has(m.id));
+        } else {
+            const nextActive = action === 'activate';
+            state.menus.forEach(m => {
+                if (idSet.has(m.id)) {
+                    m.active = nextActive;
+                    m.updated_at = now;
+                }
+            });
+        }
+
+        selectedIds.clear();
+        persistDraft(true);
+        refreshCategoryControls();
+        renderProducts();
+        renderCategories();
+        showNotice('success', `${ids.length} produk berhasil ${action === 'delete' ? 'dihapus' : action === 'activate' ? 'diaktifkan' : 'dinonaktifkan'} di draft.`);
+    }
+
+    /* ===========================
+       PRODUCT MODAL
+       =========================== */
     function updateImagePreview() {
         const box = $('imagePreviewBox');
         box.replaceChildren();
-        const url = safePreviewUrl($('imageUrl').value.trim());
+        const url = safePreviewUrl($('itemImageUrl').value.trim());
         if (!url) {
             const span = document.createElement('span');
             span.className = 'muted';
@@ -203,186 +843,55 @@
         box.append(img);
     }
 
-    function renderList() {
-        const q = $('filter').value.toLocaleLowerCase('id-ID').trim();
-        const catFilter = $('categoryFilter').value;
-        const statusFilter = $('statusFilter').value;
-
-        const filtered = state.menus.filter(item => {
-            if (catFilter && item.category !== catFilter) return false;
-            if (statusFilter === 'active' && !item.active) return false;
-            if (statusFilter === 'inactive' && item.active) return false;
-            if (!q) return true;
-            const text = `${item.name} ${item.category} ${item.description} ${item.search_terms}`.toLocaleLowerCase('id-ID');
-            return text.includes(q);
-        }).sort((a, b) => {
-            if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
-            return a.name.localeCompare(b.name, 'id', { sensitivity: 'base' });
-        });
-
-        const activeCount = state.menus.filter(m => m.active).length;
-        msg('listStatus', `Menampilkan ${filtered.length} dari ${state.menus.length} menu (${activeCount} aktif, ${state.menus.length - activeCount} nonaktif).`);
-
-        const rows = $('rows');
-        rows.replaceChildren();
-
-        if (!filtered.length) {
-            const tr = document.createElement('tr');
-            const td = document.createElement('td');
-            td.colSpan = 5;
-            td.className = 'muted';
-            td.textContent = 'Tidak ada menu yang cocok dengan filter.';
-            tr.append(td);
-            rows.append(tr);
-            return;
+    function openProductModal(item = null) {
+        if (item) {
+            $('productModalTitle').textContent = 'Edit Produk';
+            $('saveProductBtn').textContent = 'Simpan Perubahan';
+            $('itemId').value = item.id;
+            $('itemName').value = item.name;
+            $('itemCategory').value = item.category;
+            $('itemPrice').value = String(item.price);
+            $('itemSortOrder').value = String(item.sort_order ?? 100);
+            $('itemDescription').value = item.description || '';
+            $('itemImageUrl').value = item.image_url || '';
+            $('itemSearchTerms').value = item.search_terms || '';
+            $('itemActive').checked = Boolean(item.active);
+        } else {
+            $('productModalTitle').textContent = 'Tambah Produk Baru';
+            $('saveProductBtn').textContent = 'Tambah ke Draft';
+            $('itemId').value = '';
+            $('itemName').value = '';
+            $('itemCategory').value = $('categoryFilter').value || '';
+            $('itemPrice').value = '';
+            $('itemSortOrder').value = '100';
+            $('itemDescription').value = '';
+            $('itemImageUrl').value = '';
+            $('itemSearchTerms').value = '';
+            $('itemActive').checked = true;
         }
-
-        filtered.forEach(item => {
-            const tr = document.createElement('tr');
-
-            const tdMenu = document.createElement('td');
-            const wrap = document.createElement('div');
-            wrap.className = 'menu-cell';
-            const previewUrl = safePreviewUrl(item.image_url);
-            if (previewUrl) {
-                const img = document.createElement('img');
-                img.className = 'menu-thumb';
-                img.src = previewUrl;
-                img.alt = '';
-                img.loading = 'lazy';
-                img.onerror = () => img.replaceWith(makeEmptyThumb());
-                wrap.append(img);
-            } else {
-                wrap.append(makeEmptyThumb());
-            }
-            const textWrap = document.createElement('div');
-            const title = document.createElement('span');
-            title.className = 'menu-title';
-            title.textContent = item.name;
-            const desc = document.createElement('span');
-            desc.className = 'menu-desc';
-            desc.textContent = item.description || '—';
-            textWrap.append(title, desc);
-            wrap.append(textWrap);
-            tdMenu.append(wrap);
-
-            const tdCat = document.createElement('td');
-            tdCat.textContent = item.category;
-
-            const tdPrice = document.createElement('td');
-            const priceWrap = document.createElement('div');
-            priceWrap.className = 'price-inline-wrap';
-            const priceInput = document.createElement('input');
-            priceInput.type = 'number';
-            priceInput.min = '0';
-            priceInput.step = '500';
-            priceInput.className = 'price-inline';
-            priceInput.value = String(item.price);
-            priceInput.setAttribute('aria-label', `Harga ${item.name}`);
-            priceInput.addEventListener('change', () => {
-                const nextPrice = Number(priceInput.value);
-                if (priceInput.value === '' || !Number.isSafeInteger(nextPrice) || nextPrice < 0) {
-                    priceInput.value = String(item.price);
-                    msg('syncStatus', `Harga untuk "${item.name}" harus bilangan bulat 0 atau lebih.`);
-                    return;
-                }
-                if (nextPrice !== item.price) {
-                    item.price = nextPrice;
-                    item.updated_at = new Date().toISOString();
-                    persistDraft(true);
-                    msg('syncStatus', `Harga "${item.name}" diubah menjadi ${fmt(nextPrice)}. Jangan lupa klik Unduh menu.json setelah selesai.`);
-                }
-            });
-            priceWrap.append(priceInput);
-            tdPrice.append(priceWrap);
-
-            const tdStatus = document.createElement('td');
-            const pill = document.createElement('span');
-            pill.className = `pill ${item.active ? 'active' : 'inactive'}`;
-            pill.textContent = item.active ? 'Aktif' : 'Nonaktif';
-            tdStatus.append(pill);
-
-            const tdAct = document.createElement('td');
-            const actWrap = document.createElement('div');
-            actWrap.className = 'row-actions';
-
-            const editBtn = document.createElement('button');
-            editBtn.type = 'button';
-            editBtn.className = 'small';
-            editBtn.textContent = 'Edit';
-            editBtn.addEventListener('click', () => editItem(item));
-
-            const toggleBtn = document.createElement('button');
-            toggleBtn.type = 'button';
-            toggleBtn.className = 'small secondary';
-            toggleBtn.textContent = item.active ? 'Nonaktifkan' : 'Aktifkan';
-            toggleBtn.addEventListener('click', () => toggleActive(item));
-
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'small danger';
-            delBtn.textContent = 'Hapus';
-            delBtn.addEventListener('click', () => deleteItem(item));
-
-            actWrap.append(editBtn, toggleBtn, delBtn);
-            tdAct.append(actWrap);
-
-            tr.append(tdMenu, tdCat, tdPrice, tdStatus, tdAct);
-            rows.append(tr);
-        });
-    }
-
-    function makeEmptyThumb() {
-        const div = document.createElement('div');
-        div.className = 'menu-thumb-empty';
-        div.textContent = 'No img';
-        return div;
-    }
-
-    function editItem(item) {
-        $('itemId').value = item.id;
-        $('name').value = item.name;
-        $('category').value = item.category;
-        $('price').value = String(item.price);
-        $('sortOrder').value = String(item.sort_order ?? 100);
-        $('itemActive').checked = Boolean(item.active);
-        $('description').value = item.description || '';
-        $('imageUrl').value = item.image_url || '';
-        $('searchTerms').value = item.search_terms || '';
-        $('saveBtn').textContent = 'Simpan perubahan menu';
         updateImagePreview();
-        msg('saveStatus', `Sedang mengedit "${item.name}".`);
-        $('editorPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('productModal').classList.remove('hidden');
+        $('itemName').focus();
     }
 
-    function clearForm() {
-        $('itemId').value = '';
-        $('name').value = '';
-        $('category').value = '';
-        $('price').value = '';
-        $('sortOrder').value = '100';
-        $('itemActive').checked = true;
-        $('description').value = '';
-        $('imageUrl').value = '';
-        $('searchTerms').value = '';
-        $('saveBtn').textContent = 'Tambah menu ke draft';
-        updateImagePreview();
-        msg('saveStatus', 'Form dikosongkan.');
+    function closeProductModal() {
+        $('productModal').classList.add('hidden');
     }
 
-    function saveItem() {
-        const name = $('name').value.trim();
-        const category = $('category').value.trim() || 'Lainnya';
-        const price = Number($('price').value);
-        const sortOrder = Number($('sortOrder').value);
-        const imageUrl = $('imageUrl').value.trim();
+    function handleProductSubmit(event) {
+        event.preventDefault();
+        const name = $('itemName').value.trim();
+        const category = $('itemCategory').value.trim() || 'Lainnya';
+        const price = Number($('itemPrice').value);
+        const sortOrder = Number($('itemSortOrder').value);
+        const imageUrl = $('itemImageUrl').value.trim();
 
-        if (!name || $('price').value === '' || !Number.isSafeInteger(price) || price < 0) {
-            msg('saveStatus', 'Nama menu wajib diisi dan harga harus bilangan bulat 0 atau lebih.');
+        if (!name || $('itemPrice').value === '' || !Number.isSafeInteger(price) || price < 0) {
+            showNotice('error', 'Nama menu wajib diisi dan harga harus bilangan bulat 0 atau lebih.');
             return;
         }
         if (imageUrl && !safePreviewUrl(imageUrl)) {
-            msg('saveStatus', 'Path/URL gambar tidak valid. Gunakan path relatif (contoh: img/bucket1.webp) atau URL HTTP/HTTPS.');
+            showNotice('error', 'Path/URL gambar tidak valid. Gunakan path relatif (contoh: img/bucket1.webp) atau URL HTTPS.');
             return;
         }
 
@@ -392,10 +901,10 @@
             id: id || generateId(),
             name,
             category,
-            description: $('description').value.trim(),
+            description: $('itemDescription').value.trim(),
             price,
             image_url: imageUrl,
-            search_terms: $('searchTerms').value.trim(),
+            search_terms: $('itemSearchTerms').value.trim(),
             active: $('itemActive').checked,
             sort_order: Number.isFinite(sortOrder) ? Math.max(0, Math.round(sortOrder)) : 100,
             updated_at: now
@@ -408,38 +917,180 @@
         const existingIndex = id ? state.menus.findIndex(m => m.id === id) : -1;
         if (existingIndex >= 0) {
             state.menus[existingIndex] = payload;
-            msg('saveStatus', `Diperbarui di draft: ${payload.name} — ${fmt(payload.price)}.`);
+            showNotice('success', `Perubahan "${payload.name}" (${fmt(payload.price)}) disimpan ke draft.`);
         } else {
-            state.menus.unshift(payload);
-            msg('saveStatus', `Ditambahkan ke draft: ${payload.name} — ${fmt(payload.price)}.`);
+            state.menus.push(payload);
+            showNotice('success', `Produk baru "${payload.name}" (${fmt(payload.price)}) ditambahkan ke draft.`);
         }
 
         persistDraft(true);
         refreshCategoryControls();
-        renderList();
-        clearForm();
-        msg('syncStatus', `Perubahan "${payload.name}" masuk draft. Klik Unduh menu.json jika sudah selesai.`);
+        renderProducts();
+        renderCategories();
+        closeProductModal();
     }
 
-    function toggleActive(item) {
-        item.active = !item.active;
-        item.updated_at = new Date().toISOString();
-        persistDraft(true);
-        renderList();
-        msg('syncStatus', `"${item.name}" sekarang ${item.active ? 'Aktif' : 'Nonaktif'} di draft.`);
+    /* ===========================
+       CATEGORIES VIEW
+       =========================== */
+    function renderCategories() {
+        const categories = getAllCategories();
+        // Keep category_order synced so reordering works consistently
+        state.category_order = [...categories];
+
+        const container = $('categoryRows');
+        container.replaceChildren();
+
+        if (!categories.length) {
+            const p = document.createElement('p');
+            p.className = 'muted';
+            p.textContent = 'Belum ada kategori.';
+            container.append(p);
+            return;
+        }
+
+        categories.forEach((cat, idx) => {
+            const itemsInCat = state.menus.filter(m => m.category === cat);
+            const activeInCat = itemsInCat.filter(m => m.active).length;
+
+            const row = document.createElement('div');
+            row.className = 'category-row';
+
+            // Up/down arrows
+            const orderBtns = document.createElement('div');
+            orderBtns.className = 'category-order-btns';
+
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'icon-btn';
+            upBtn.disabled = idx === 0;
+            upBtn.setAttribute('aria-label', `Pindahkan ${cat} ke atas`);
+            upBtn.textContent = '↑';
+            upBtn.addEventListener('click', () => moveCategory(idx, -1));
+
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'icon-btn';
+            downBtn.disabled = idx === categories.length - 1;
+            downBtn.setAttribute('aria-label', `Pindahkan ${cat} ke bawah`);
+            downBtn.textContent = '↓';
+            downBtn.addEventListener('click', () => moveCategory(idx, 1));
+
+            orderBtns.append(upBtn, downBtn);
+
+            // Info
+            const info = document.createElement('div');
+            info.className = 'category-info';
+            const title = document.createElement('strong');
+            title.textContent = `${idx + 1}. ${cat}`;
+            const sub = document.createElement('small');
+            sub.textContent = `${itemsInCat.length} produk (${activeInCat} aktif)`;
+            info.append(title, sub);
+
+            // Actions
+            const actions = document.createElement('div');
+            actions.className = 'row-actions';
+
+            const viewBtn = document.createElement('button');
+            viewBtn.type = 'button';
+            viewBtn.className = 'btn btn-secondary btn-sm';
+            viewBtn.textContent = 'Lihat produk';
+            viewBtn.addEventListener('click', () => {
+                $('categoryFilter').value = cat;
+                $('filterSearch').value = '';
+                $('statusFilter').value = 'all';
+                renderProducts();
+                setView('produk');
+            });
+
+            const renameBtn = document.createElement('button');
+            renameBtn.type = 'button';
+            renameBtn.className = 'btn btn-secondary btn-sm';
+            renameBtn.textContent = 'Ubah nama';
+            renameBtn.addEventListener('click', () => renameCategory(cat));
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-danger btn-sm';
+            delBtn.textContent = 'Hapus';
+            delBtn.disabled = itemsInCat.length > 0;
+            delBtn.title = itemsInCat.length > 0 ? 'Pindahkan atau hapus semua produk di kategori ini terlebih dahulu' : 'Hapus kategori kosong';
+            delBtn.addEventListener('click', () => deleteCategory(cat));
+
+            actions.append(viewBtn, renameBtn, delBtn);
+            row.append(orderBtns, info, actions);
+            container.append(row);
+        });
     }
 
-    function deleteItem(item) {
-        if (!confirm(`Hapus permanen menu "${item.name}" dari daftar?`)) return;
-        state.menus = state.menus.filter(m => m.id !== item.id);
-        if ($('itemId').value === item.id) clearForm();
+    function moveCategory(index, delta) {
+        const target = index + delta;
+        if (target < 0 || target >= state.category_order.length) return;
+        const copy = [...state.category_order];
+        [copy[index], copy[target]] = [copy[target], copy[index]];
+        state.category_order = copy;
         persistDraft(true);
         refreshCategoryControls();
-        renderList();
-        msg('syncStatus', `"${item.name}" dihapus dari draft.`);
+        renderCategories();
+        showNotice('success', 'Urutan kategori diperbarui di draft.');
     }
 
-    function saveOutlet() {
+    function renameCategory(oldName) {
+        const nextName = prompt(`Ubah nama kategori "${oldName}" menjadi:`, oldName);
+        if (nextName === null) return;
+        const clean = nextName.trim();
+        if (!clean || clean === oldName) return;
+        if (getAllCategories().includes(clean)) {
+            showNotice('error', `Kategori "${clean}" sudah ada.`);
+            return;
+        }
+        const now = new Date().toISOString();
+        state.category_order = state.category_order.map(c => (c === oldName ? clean : c));
+        state.menus.forEach(m => {
+            if (m.category === oldName) {
+                m.category = clean;
+                m.updated_at = now;
+            }
+        });
+        persistDraft(true);
+        refreshCategoryControls();
+        renderProducts();
+        renderCategories();
+        showNotice('success', `Kategori "${oldName}" diubah menjadi "${clean}".`);
+    }
+
+    function deleteCategory(name) {
+        const count = state.menus.filter(m => m.category === name).length;
+        if (count > 0) {
+            showNotice('error', `Kategori "${name}" masih dipakai oleh ${count} produk.`);
+            return;
+        }
+        state.category_order = state.category_order.filter(c => c !== name);
+        persistDraft(true);
+        refreshCategoryControls();
+        renderCategories();
+        showNotice('success', `Kategori "${name}" dihapus dari draft.`);
+    }
+
+    /* ===========================
+       SETTINGS VIEW
+       =========================== */
+    function fillOutletForm() {
+        const o = state.outlet;
+        $('outletName').value = o.name || '';
+        $('outletBranch').value = o.branch || '';
+        $('outletAddress').value = o.address || '';
+        $('outletHours').value = o.hours || '';
+        $('outletWhatsapp').value = o.whatsapp || '';
+        $('outletWaMessage').value = o.whatsapp_message || '';
+        $('outletMaps').value = o.maps_url || '';
+        $('outletInstagram').value = o.instagram_url || '';
+        $('outletTiktok').value = o.tiktok_url || '';
+        $('outletFacebook').value = o.facebook_url || '';
+    }
+
+    function handleOutletSubmit(event) {
+        event.preventDefault();
         const validateUrl = (val, label) => {
             if (!val) return '';
             try {
@@ -452,12 +1103,16 @@
         };
 
         try {
+            const wa = normalizeWhatsapp($('outletWhatsapp').value);
+            if (wa && (wa.length < 10 || wa.length > 16)) {
+                throw new Error('Nomor WhatsApp tidak valid. Gunakan format 628... atau 08...');
+            }
             state.outlet = {
                 name: $('outletName').value.trim() || 'ROCKET CHICKEN',
                 branch: $('outletBranch').value.trim(),
                 address: $('outletAddress').value.trim(),
                 hours: $('outletHours').value.trim(),
-                whatsapp: $('outletWhatsapp').value.replace(/\D/g, ''),
+                whatsapp: wa,
                 whatsapp_message: $('outletWaMessage').value.trim(),
                 maps_url: validateUrl($('outletMaps').value.trim(), 'Link Google Maps'),
                 instagram_url: validateUrl($('outletInstagram').value.trim(), 'Link Instagram'),
@@ -465,31 +1120,48 @@
                 facebook_url: validateUrl($('outletFacebook').value.trim(), 'Link Facebook')
             };
         } catch (error) {
-            msg('outletStatus', error.message);
+            showNotice('error', error.message);
             return;
         }
 
+        fillOutletForm();
         persistDraft(true);
-        msg('outletStatus', 'Info outlet & link tombol kontak diterapkan ke draft. Klik Unduh menu.json untuk menerbitkan.');
-        msg('syncStatus', 'Info outlet diperbarui di draft. Klik Unduh menu.json untuk menyimpan file.');
+        showNotice('success', 'Info gerai & tombol kontak disimpan ke draft.');
     }
 
-    function downloadJson() {
-        state.updated_at = new Date().toISOString();
-        const blob = new Blob([JSON.stringify(state, null, 2) + '\n'], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'menu.json';
-        a.click();
-        URL.revokeObjectURL(a.href);
-        dirtyCount = 0;
-        updateDraftBadge();
-        try {
-            localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ state, dirtyCount: 0 }));
-        } catch {
-            // Ignore
+    /* ===========================
+       DATA LOADING & IMPORT
+       =========================== */
+    async function loadFromSite(force = false) {
+        if (!force) {
+            try {
+                const saved = JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) || 'null');
+                if (saved?.state?.menus?.length && saved.dirtyCount > 0) {
+                    state = normalizeDataset(saved.state);
+                    dirtyCount = saved.dirtyCount;
+                    renderAll();
+                    showNotice('info', `Memulihkan draft lokal (${dirtyCount} perubahan belum terbit). Klik "Reset ke data situs" jika ingin membuang draft.`);
+                    return;
+                }
+            } catch {
+                // Ignore corrupted draft
+            }
         }
-        msg('syncStatus', 'File menu.json berhasil diunduh! Unggah ke folder data/menu.json di GitHub untuk menerbitkan perubahan.');
+
+        try {
+            const res = await fetch(DATA_URL, { cache: 'no-cache' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            state = normalizeDataset(data);
+            clearStoredDraft();
+            renderAll();
+            if (force) {
+                showNotice('success', `Data dimuat ulang dari ${DATA_URL} (${state.menus.length} produk).`);
+            }
+        } catch (error) {
+            renderAll();
+            showNotice('error', `Gagal membaca ${DATA_URL} (${error.message}). Kamu tetap bisa memakai tombol "Impor JSON".`);
+        }
     }
 
     function handleImport(event) {
@@ -500,70 +1172,207 @@
             try {
                 const parsed = JSON.parse(String(reader.result));
                 state = normalizeDataset(parsed);
+                selectedIds.clear();
                 persistDraft(true);
-                fillOutletForm();
-                refreshCategoryControls();
-                renderList();
-                msg('syncStatus', `Berhasil mengimpor ${state.menus.length} menu dari "${file.name}".`);
+                renderAll();
+                showNotice('success', `Berhasil mengimpor ${state.menus.length} produk dari "${file.name}" ke draft.`);
             } catch (error) {
-                msg('syncStatus', `File JSON tidak valid: ${error.message}`);
+                showNotice('error', `File JSON tidak valid: ${error.message}`);
             }
             event.target.value = '';
         };
         reader.readAsText(file);
     }
 
-    async function loadFromSite(force = false) {
-        if (!force) {
-            try {
-                const saved = JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) || 'null');
-                if (saved?.state?.menus?.length && saved.dirtyCount > 0) {
-                    state = normalizeDataset(saved.state);
-                    dirtyCount = saved.dirtyCount;
-                    fillOutletForm();
-                    refreshCategoryControls();
-                    renderList();
-                    updateDraftBadge();
-                    msg('syncStatus', `Memulihkan draft lokal (${dirtyCount} perubahan belum diunduh). Klik "Reset ke data situs" untuk membuang draft.`);
-                    return;
-                }
-            } catch {
-                // Ignore corrupted draft
-            }
-        }
-
-        msg('syncStatus', 'Memuat data terbaru dari data/menu.json...');
-        try {
-            const res = await fetch(DATA_URL, { cache: 'no-cache' });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            state = normalizeDataset(data);
-            clearStoredDraft();
-            fillOutletForm();
-            refreshCategoryControls();
-            renderList();
-            msg('syncStatus', `Berhasil memuat ${state.menus.length} menu dari data/menu.json.`);
-        } catch (error) {
-            msg('syncStatus', `Gagal membaca data/menu.json (${error.message}). Kamu tetap bisa memakai tombol "Impor JSON" untuk membuka file lokal.`);
-            fillOutletForm();
-            refreshCategoryControls();
-            renderList();
-        }
+    function renderAll() {
+        renderChrome();
+        renderSummary();
+        fillOutletForm();
+        refreshCategoryControls();
+        renderProducts();
+        renderCategories();
     }
 
-    $('saveBtn').addEventListener('click', saveItem);
-    $('clearBtn').addEventListener('click', clearForm);
-    $('saveOutletBtn').addEventListener('click', saveOutlet);
-    $('downloadBtn').addEventListener('click', downloadJson);
+    /* ===========================
+       AUTH ENTRY / LOGOUT FLOWS
+       =========================== */
+    function enterWorkspace(session) {
+        saveStoredAuth(session);
+        $('loginScreen').classList.add('hidden');
+        $('adminShell').classList.remove('hidden');
+        syncViewFromHash();
+        renderAll();
+    }
+
+    function exitWorkspace() {
+        if (dirtyCount > 0 && !confirm(`Masih ada ${dirtyCount} perubahan draft belum terbit (draft tetap aman di browser ini). Yakin ingin keluar ke layar masuk?`)) {
+            return;
+        }
+        saveStoredAuth(null);
+        hideNotice();
+        $('adminShell').classList.add('hidden');
+        $('loginScreen').classList.remove('hidden');
+        $('ghTokenInput').value = '';
+        $('loginError').classList.add('hidden');
+    }
+
+    /* ===========================
+       EVENT BINDINGS
+       =========================== */
+    $('loginForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const errEl = $('loginError');
+        const btn = $('loginSubmitBtn');
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        const labelSpan = btn.querySelector('span');
+        const oldLabel = labelSpan.textContent;
+        labelSpan.textContent = 'Memverifikasi token...';
+
+        try {
+            const verified = await verifyGithubConnection({
+                token: $('ghTokenInput').value,
+                owner: $('ghOwnerInput').value,
+                repo: $('ghRepoInput').value,
+                branch: $('ghBranchInput').value,
+                path: $('ghPathInput').value
+            });
+            verified.remember = $('ghRememberInput').checked;
+            enterWorkspace(verified);
+            showNotice('success', `Terhubung ke ${verified.owner}/${verified.repo} (${verified.branch}). Perubahan bisa langsung diterbitkan ke GitHub.`);
+        } catch (error) {
+            errEl.textContent = error.message || 'Gagal memverifikasi GitHub Token.';
+            errEl.classList.remove('hidden');
+        } finally {
+            btn.disabled = false;
+            labelSpan.textContent = oldLabel;
+        }
+    });
+
+    $('enterLocalBtn').addEventListener('click', () => {
+        enterWorkspace({ mode: 'local', remember: true });
+        showNotice('info', 'Masuk dalam Mode Lokal. Setelah mengedit, klik "Unduh menu.json" atau sambungkan GitHub Token di Pengaturan.');
+    });
+
+    $('logoutBtn').addEventListener('click', exitWorkspace);
+    $('noticeCloseBtn').addEventListener('click', hideNotice);
+    $('publishGithubBtn').addEventListener('click', publishToGithub);
+    $('downloadJsonBtn').addEventListener('click', downloadJson);
     $('importFile').addEventListener('change', handleImport);
+
     $('reloadLiveBtn').addEventListener('click', () => {
-        if (dirtyCount > 0 && !confirm('Buang semua perubahan draft yang belum diunduh dan muat ulang data dari situs?')) return;
+        if (dirtyCount > 0 && !confirm('Buang semua perubahan draft yang belum diterbitkan dan muat ulang data dari situs?')) return;
         loadFromSite(true);
     });
-    $('filter').addEventListener('input', renderList);
-    $('categoryFilter').addEventListener('change', renderList);
-    $('statusFilter').addEventListener('change', renderList);
-    $('imageUrl').addEventListener('input', updateImagePreview);
+
+    $('quickAddProductBtn').addEventListener('click', () => {
+        setView('produk');
+        openProductModal(null);
+    });
+    $('addProductBtn').addEventListener('click', () => openProductModal(null));
+    $('connectGithubFromDashBtn').addEventListener('click', () => {
+        setView('pengaturan');
+        $('setGhToken').focus();
+    });
+
+    document.querySelectorAll('.shortcut-btn[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => setView(btn.dataset.goto));
+    });
+
+    window.addEventListener('hashchange', syncViewFromHash);
+
+    // Product filters & bulk
+    $('filterSearch').addEventListener('input', renderProducts);
+    $('categoryFilter').addEventListener('change', renderProducts);
+    $('statusFilter').addEventListener('change', renderProducts);
+
+    $('headerCheckAll').addEventListener('change', event => {
+        const visible = getFilteredProducts();
+        if (event.target.checked) visible.forEach(item => selectedIds.add(item.id));
+        else visible.forEach(item => selectedIds.delete(item.id));
+        renderProducts();
+    });
+    $('bulkSelectAllBtn').addEventListener('click', () => {
+        getFilteredProducts().forEach(item => selectedIds.add(item.id));
+        renderProducts();
+    });
+    $('bulkClearBtn').addEventListener('click', () => {
+        selectedIds.clear();
+        renderProducts();
+    });
+    $('bulkActivateBtn').addEventListener('click', () => runBulkAction('activate'));
+    $('bulkDeactivateBtn').addEventListener('click', () => runBulkAction('deactivate'));
+    $('bulkDeleteBtn').addEventListener('click', () => runBulkAction('delete'));
+
+    // Product modal
+    $('productForm').addEventListener('submit', handleProductSubmit);
+    $('itemImageUrl').addEventListener('input', updateImagePreview);
+    $('closeProductModalBtn').addEventListener('click', closeProductModal);
+    $('cancelProductModalBtn').addEventListener('click', closeProductModal);
+    $('productModal').addEventListener('click', event => {
+        if (event.target === $('productModal')) closeProductModal();
+    });
+    window.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !$('productModal').classList.contains('hidden')) {
+            closeProductModal();
+        }
+    });
+
+    // Categories
+    $('addCategoryForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const name = $('newCategoryInput').value.trim();
+        if (!name) return;
+        if (getAllCategories().includes(name)) {
+            showNotice('error', `Kategori "${name}" sudah ada.`);
+            return;
+        }
+        state.category_order.push(name);
+        $('newCategoryInput').value = '';
+        persistDraft(true);
+        refreshCategoryControls();
+        renderCategories();
+        showNotice('success', `Kategori baru "${name}" ditambahkan ke draft.`);
+    });
+
+    // Settings
+    $('outletForm').addEventListener('submit', handleOutletSubmit);
+
+    $('settingsGithubForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const btn = $('saveGithubSettingsBtn');
+        const oldText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Memverifikasi...';
+        try {
+            const verified = await verifyGithubConnection({
+                token: $('setGhToken').value,
+                owner: $('setGhOwner').value,
+                repo: $('setGhRepo').value,
+                branch: $('setGhBranch').value,
+                path: $('setGhPath').value
+            });
+            verified.remember = true;
+            saveStoredAuth(verified);
+            $('setGhToken').value = '';
+            renderChrome();
+            renderSummary();
+            showNotice('success', `Berhasil terhubung ke ${verified.owner}/${verified.repo} (${verified.branch}).`);
+        } catch (error) {
+            showNotice('error', error.message || 'Gagal menyambungkan token GitHub.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = oldText;
+        }
+    });
+
+    $('disconnectGithubBtn').addEventListener('click', () => {
+        if (!confirm('Putuskan token GitHub dari browser ini dan beralih ke Mode Lokal?')) return;
+        saveStoredAuth({ mode: 'local', remember: true });
+        renderChrome();
+        renderSummary();
+        showNotice('info', 'Token GitHub telah dihapus dari browser. Sekarang berada di Mode Lokal.');
+    });
 
     window.addEventListener('beforeunload', event => {
         if (dirtyCount > 0) {
@@ -572,5 +1381,20 @@
         }
     });
 
-    loadFromSite(false);
+    /* ===========================
+       BOOTSTRAP
+       =========================== */
+    (async () => {
+        await loadFromSite(false);
+        const savedAuth = loadStoredAuth();
+        if (savedAuth) {
+            enterWorkspace(savedAuth);
+        } else {
+            renderChrome();
+            $('ghOwnerInput').value = DEFAULT_GH.owner;
+            $('ghRepoInput').value = DEFAULT_GH.repo;
+            $('ghBranchInput').value = DEFAULT_GH.branch;
+            $('ghPathInput').value = DEFAULT_GH.path;
+        }
+    })();
 })();
