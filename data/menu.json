@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T13:10:37.557628+00:00",
+  "updated_at": "2026-12-01T13:12:29.063192+00:00",
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
@@ -1152,12 +1152,12 @@
       "name": "S-Tee",
       "category": "Minuman",
       "description": "Minuman botol",
-      "price": 5000,
+      "price": 3000,
       "image_url": "img/stee.webp",
       "search_terms": "s-tee minuman botol teh",
       "active": true,
       "sort_order": 12885,
-      "updated_at": "2026-12-01T13:10:37.557628+00:00"
+      "updated_at": "2026-12-01T13:12:29.063192+00:00"
     },
     {
       "id": "d6b2994c-c5b7-44b3-9ce3-ef3ec3bb263b",
