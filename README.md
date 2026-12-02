@@ -44,6 +44,7 @@ Seluruh data menu, harga, urutan kategori, dan kontak outlet disimpan di [`data/
 │   └── admin.js        # Autentikasi token GitHub, editor data, & GitHub Contents API
 ├── img/                # Aset lokal: foto menu WebP, logo.jpg, logo.png, hero.webp, og-image.jpg
 │   └── README.md       # Panduan ukuran & penamaan aset gambar
+├── _headers            # Header keamanan & caching khusus Cloudflare Pages (otomatis diabaikan GitHub Pages)
 ├── LICENSE             # Lisensi proyek
 └── README.md           # Dokumentasi ini
 ```
