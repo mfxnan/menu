@@ -45,6 +45,8 @@ Seluruh data menu, harga, urutan kategori, dan kontak outlet disimpan di [`data/
 ├── img/                # Aset lokal: foto menu WebP, logo.jpg, logo.png, hero.webp, og-image.jpg
 │   └── README.md       # Panduan ukuran & penamaan aset gambar
 ├── _headers            # Header keamanan & caching khusus Cloudflare Pages (otomatis diabaikan GitHub Pages)
+├── robots.txt          # Aturan crawler mesin pencari (blokir admin.html & arahkan ke sitemap)
+├── sitemap.xml         # Peta situs untuk Google Search Console
 ├── LICENSE             # Lisensi proyek
 └── README.md           # Dokumentasi ini
 ```
