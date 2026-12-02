@@ -324,6 +324,8 @@ function renderMenu() {
             const image = document.createElement('img');
             image.src = item.image_url;
             image.alt = item.name;
+            image.width = 800;
+            image.height = 600;
             image.loading = index < 8 ? 'eager' : 'lazy';
             image.decoding = index < 8 ? 'sync' : 'async';
             image.onerror = () => {
@@ -366,6 +368,8 @@ function openMenuModal(item, triggerEl = null) {
         const img = document.createElement('img');
         img.src = item.image_url;
         img.alt = item.name;
+        img.width = 800;
+        img.height = 600;
         img.onerror = () => {
             modalPhoto.replaceChildren(makeElement('div', 'photo-fallback', 'Foto menu'));
         };
@@ -389,6 +393,7 @@ function openMenuModal(item, triggerEl = null) {
     }
 
     menuModal.classList.remove('hidden');
+    menuModal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
     modalCloseBtn?.focus();
 }
@@ -396,6 +401,7 @@ function openMenuModal(item, triggerEl = null) {
 function closeMenuModal() {
     if (!menuModal || menuModal.classList.contains('hidden')) return;
     menuModal.classList.add('hidden');
+    menuModal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('modal-open');
     if (lastFocusedCard && document.contains(lastFocusedCard)) {
         lastFocusedCard.focus();

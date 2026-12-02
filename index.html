@@ -62,10 +62,21 @@
     <link rel="icon" href="img/logo.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preload" as="image" href="img/hero.webp" fetchpriority="high">
+    <link rel="preload" as="style"
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide-core.min.css">
+        onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap">
+    </noscript>
+    <link rel="preload" as="style"
+        href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide-core.min.css"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide-core.min.css">
+    </noscript>
     <link rel="stylesheet" href="css/style.css">
     <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js" defer></script>
     <script src="js/app.js" defer></script>
@@ -101,7 +112,7 @@
                     </div>
                 </div>
                 <div class="hero-photo">
-                    <img src="img/hero.webp" alt="Produk Rocket Chicken" fetchpriority="high">
+                    <img src="img/hero.webp" alt="Produk Rocket Chicken" width="1280" height="663" fetchpriority="high" decoding="sync">
                 </div>
             </section>
 
@@ -183,13 +194,13 @@
         </footer>
     </div>
 
-    <div id="menuModal" class="menu-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="menuModal" class="menu-modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle">
         <div class="menu-modal-card">
             <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Tutup detail menu">✕</button>
             <div class="modal-photo" id="modalPhoto"></div>
             <div class="modal-body">
                 <div class="menu-category" id="modalCategory"></div>
-                <h3 id="modalTitle"></h3>
+                <h3 id="modalTitle">Detail Menu</h3>
                 <p class="modal-description" id="modalDescription"></p>
                 <div class="modal-footer">
                     <div class="modal-price" id="modalPrice"></div>
