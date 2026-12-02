@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T04:59:57.492Z",
+  "updated_at": "2026-12-02T05:03:43.487Z",
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
@@ -649,11 +649,11 @@
       "category": "Ayam Utuh",
       "description": "Ayam utuh",
       "price": 80000,
-      "image_url": "img/ayam-utuh-hot-cheesy.webp",
+      "image_url": "img/ayam-utuh-hc.webp",
       "search_terms": "ayam utuh hot cheesy keju",
       "active": true,
       "sort_order": 6450,
-      "updated_at": "2026-10-16T12:01:51.947+00:00"
+      "updated_at": "2026-12-02T05:03:38.732Z"
     },
     {
       "id": "0f4a3fff-b355-4890-9599-72a509e1dbbd",
