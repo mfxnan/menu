@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T04:13:10.793Z",
+  "updated_at": "2026-12-02T04:18:37.338Z",
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
@@ -1302,6 +1302,30 @@
       "active": true,
       "sort_order": 12870,
       "updated_at": "2026-12-01T13:10:37.557628+00:00"
+    },
+    {
+      "id": "3d7d623b-40b5-48d1-abbd-6f70718f33fb",
+      "name": "Nasi Daun Jeruk",
+      "category": "Menu Baru",
+      "description": "Nasi Daun Jeruk",
+      "price": 6500,
+      "image_url": "img/nasi-daun-jeruk.webp",
+      "search_terms": "Nasi Daun jeruk",
+      "active": true,
+      "sort_order": 100,
+      "updated_at": "2026-12-02T04:17:30.688Z"
+    },
+    {
+      "id": "5bfc8502-0bfd-499e-8bd7-11bb81435ec8",
+      "name": "Es Teh Jumbo",
+      "category": "Menu Baru",
+      "description": "Es Teh Jumbo",
+      "price": 5000,
+      "image_url": "",
+      "search_terms": "Es Teh Jumbo",
+      "active": true,
+      "sort_order": 2,
+      "updated_at": "2026-12-02T04:18:30.443Z"
     }
   ]
 }
