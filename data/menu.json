@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T04:23:43.875Z",
+  "updated_at": "2026-12-02T04:28:33.963Z",
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
@@ -263,49 +263,49 @@
       "id": "dd69a445-d127-4cee-9f68-44d9b28ee038",
       "name": "Paket Catering 1",
       "category": "Paket Catering",
-      "description": "Nasi + Sayap/Paha Bawah",
+      "description": "Nasi + Sayap/Paha Bawah (minimal pembelian 20 box)",
       "price": 11000,
       "image_url": "img/cat1.webp",
       "search_terms": "catering 1 nasi sayap paha bawah",
       "active": true,
       "sort_order": 1130,
-      "updated_at": "2026-12-02T00:05:48.121758+00:00"
+      "updated_at": "2026-12-02T04:27:10.885Z"
     },
     {
       "id": "a8252be0-de21-4a5f-baa2-e7d42e118746",
       "name": "Paket Catering 2",
       "category": "Paket Catering",
-      "description": "Nasi + Dada/Paha Atas",
+      "description": "Nasi + Dada/Paha Atas (minimal pembelian 20 box)",
       "price": 15000,
       "image_url": "img/cat2.webp",
       "search_terms": "catering 2 nasi dada paha atas",
       "active": true,
       "sort_order": 1140,
-      "updated_at": "2026-12-02T00:05:48.121758+00:00"
+      "updated_at": "2026-12-02T04:27:18.924Z"
     },
     {
       "id": "71de5c3b-5f48-4fb0-9098-27d4020aace5",
       "name": "Paket Catering 3",
       "category": "Paket Catering",
-      "description": "Nasi + Sayap/Paha Bawah + Air Mineral 200 Ml",
+      "description": "Nasi + Sayap/Paha Bawah + Air Mineral 200 Ml (minimal pembelian 20 box)",
       "price": 12000,
       "image_url": "img/cat3.webp",
       "search_terms": "catering 3 nasi sayap paha bawah air mineral cup",
       "active": true,
       "sort_order": 1150,
-      "updated_at": "2026-12-02T00:05:48.121758+00:00"
+      "updated_at": "2026-12-02T04:27:30.442Z"
     },
     {
       "id": "6fb7adc2-745c-4243-b2b1-3e439b9d223c",
       "name": "Paket Catering 4",
       "category": "Paket Catering",
-      "description": "Nasi + Dada/Paha Atas + Air Mineral 200 Ml",
+      "description": "Nasi + Dada/Paha Atas + Air Mineral 200 Ml (minimal pembelian 20 box)",
       "price": 16000,
       "image_url": "img/cat4.webp",
       "search_terms": "catering 4 nasi dada paha atas air mineral cup",
       "active": true,
       "sort_order": 1160,
-      "updated_at": "2026-12-02T00:05:48.121758+00:00"
+      "updated_at": "2026-12-02T04:27:36.877Z"
     },
     {
       "id": "9d592715-529f-4fb2-b7dc-961547e8cfd3",
