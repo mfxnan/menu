@@ -53,7 +53,7 @@ Seluruh data menu, harga, urutan kategori, dan kontak outlet disimpan di [`data/
 
 ## Cara Update Harga & Menu Sehari-hari
 
-1. Buka halaman admin situs kamu (contoh: `https://mfxnan.github.io/menu/admin.html`).
+1. Buka halaman admin situs kamu (`https://menu.rocketchicken.workers.dev/admin.html`).
 2. Masuk menggunakan **GitHub Fine-Grained Personal Access Token** milik repositori ini.
 3. Lakukan perubahan yang diinginkan:
    - **Ubah harga / urutan cepat:** masuk tab **Produk**, ketik angka baru langsung di kolom **Harga (Rp)** atau **Urutan**.
