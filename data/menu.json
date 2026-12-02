@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T13:16:11.308402+00:00",
+  "updated_at": "2026-12-02T00:05:48.121758+00:00",
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
@@ -23,7 +23,6 @@
     "Paket Rocket",
     "Paket Sehat",
     "Paket Roma",
-    "Paket Geprek",
     "Paket Geprek Kosek",
     "Paket Geprek Matah",
     "Paket Geprek Terasi",
@@ -143,13 +142,13 @@
       "id": "4e0c2151-70c6-44bc-b887-cb5912978bf6",
       "name": "Paha Bawah Geprek Sambal Kosek",
       "category": "Paket Geprek Kosek",
-      "description": "Paha Bawah Geprek  Dengan Sambal Kosek tanpa nasi tanpa minum",
+      "description": "Paha bawah geprek dengan sambal kosek",
       "price": 13000,
       "image_url": "img/paha-bawah-kosek.webp",
-      "search_terms": "",
+      "search_terms": "paha bawah geprek sambal kosek pedas",
       "active": true,
       "sort_order": 10670,
-      "updated_at": "2026-12-01T13:02:18.044896+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "51932cab-853c-487e-a905-0c540e4e0f49",
@@ -167,25 +166,25 @@
       "id": "6d160c34-5b80-44f9-aa28-0a13f5ebf42a",
       "name": "Sayap Geprek Sambal Kosek",
       "category": "Paket Geprek Kosek",
-      "description": "Sayap geprek dengan sambal kosek tanpa nasi tanpa minum",
+      "description": "Sayap geprek dengan sambal kosek",
       "price": 12000,
       "image_url": "img/sayap-kosek.webp",
-      "search_terms": "sayap geprek",
+      "search_terms": "sayap geprek sambal kosek pedas",
       "active": true,
       "sort_order": 10660,
-      "updated_at": "2026-12-01T13:02:18.044896+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "6e67c24d-ab38-48cc-ae31-33c36a3a1071",
       "name": "Dada/Paha Atas Geprek Sambal Kosek",
       "category": "Paket Geprek Kosek",
-      "description": "Dada/Paha Atas Geprek Dengan Sambal Kosek",
+      "description": "Dada/paha atas geprek dengan sambal kosek",
       "price": 16000,
       "image_url": "img/dada-kosek.webp",
-      "search_terms": "",
+      "search_terms": "dada paha atas geprek sambal kosek pedas",
       "active": true,
       "sort_order": 10680,
-      "updated_at": "2026-12-01T13:02:18.044896+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "75f9dfa7-571c-4c1f-8dd2-acf075a89048",
@@ -266,10 +265,10 @@
       "description": "Nasi + Sayap/Paha Bawah",
       "price": 11000,
       "image_url": "img/cat1.webp",
-      "search_terms": "catering 1 nasi sayap air cup",
+      "search_terms": "catering 1 nasi sayap paha bawah",
       "active": true,
       "sort_order": 1130,
-      "updated_at": "2026-10-17T09:36:54.132+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "a8252be0-de21-4a5f-baa2-e7d42e118746",
@@ -278,10 +277,10 @@
       "description": "Nasi + Dada/Paha Atas",
       "price": 15000,
       "image_url": "img/cat2.webp",
-      "search_terms": "catering 1 nasi sayap air cup",
+      "search_terms": "catering 2 nasi dada paha atas",
       "active": true,
       "sort_order": 1140,
-      "updated_at": "2026-10-17T09:37:11.95+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "71de5c3b-5f48-4fb0-9098-27d4020aace5",
@@ -290,10 +289,10 @@
       "description": "Nasi + Sayap/Paha Bawah + Air Mineral 200 Ml",
       "price": 12000,
       "image_url": "img/cat3.webp",
-      "search_terms": "catering 1 nasi sayap air cup",
+      "search_terms": "catering 3 nasi sayap paha bawah air mineral cup",
       "active": true,
       "sort_order": 1150,
-      "updated_at": "2026-10-17T09:37:35.189+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "6fb7adc2-745c-4243-b2b1-3e439b9d223c",
@@ -302,10 +301,10 @@
       "description": "Nasi + Dada/Paha Atas + Air Mineral 200 Ml",
       "price": 16000,
       "image_url": "img/cat4.webp",
-      "search_terms": "catering 1 nasi sayap air cup",
+      "search_terms": "catering 4 nasi dada paha atas air mineral cup",
       "active": true,
       "sort_order": 1160,
-      "updated_at": "2026-10-17T09:37:50.389+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "9d592715-529f-4fb2-b7dc-961547e8cfd3",
@@ -407,13 +406,13 @@
       "id": "0f7233c1-c055-41b0-8700-8846a4e0a760",
       "name": "Nasi",
       "category": "Lainnya",
-      "description": "Tambahan",
+      "description": "Nasi putih hangat",
       "price": 4500,
       "image_url": "img/nasi.webp",
       "search_terms": "nasi putih tambahan",
       "active": true,
       "sort_order": 3250,
-      "updated_at": "2026-10-17T11:01:13.714+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "236e3cff-4fa3-433f-a036-257a92e5df95",
@@ -503,49 +502,49 @@
       "id": "cab0ec09-03ff-4946-bb30-28fa07307ddd",
       "name": "Mix Platter",
       "category": "Lainnya",
-      "description": "Menu baru",
+      "description": "Aneka camilan goreng campur (kentang, sosis & nugget)",
       "price": 11000,
       "image_url": "img/mixplater.webp",
-      "search_terms": "mix platter menu baru",
+      "search_terms": "mix platter kentang sosis nugget camilan",
       "active": true,
       "sort_order": 3330,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "0d2010dd-6a48-4693-9a06-f9a09be35d30",
       "name": "Beef Steak",
       "category": "Lainnya",
-      "description": "Menu baru",
+      "description": "Steak daging sapi crispy",
       "price": 18000,
       "image_url": "img/beef-steak.webp",
       "search_terms": "beef steak sapi menu baru",
       "active": true,
       "sort_order": 3340,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "fd3d3a45-6ec8-4828-86b6-4f8266f7aa38",
       "name": "Beef Cheese Burger",
       "category": "Lainnya",
-      "description": "Menu baru",
+      "description": "Burger daging sapi dengan keju",
       "price": 16000,
       "image_url": "img/beef-cheese-burger.webp",
       "search_terms": "beef cheese burger sapi keju menu baru",
       "active": true,
       "sort_order": 3350,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "98e148f3-5498-4931-a9de-63b8469aa11a",
       "name": "Beef Burger",
       "category": "Lainnya",
-      "description": "Menu baru",
+      "description": "Burger daging sapi",
       "price": 14000,
       "image_url": "img/beef-burger.webp",
       "search_terms": "beef burger sapi menu baru",
       "active": true,
       "sort_order": 3360,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "23fb68dd-4d1f-4885-bc35-0a97d86a33e0",
@@ -861,7 +860,7 @@
     },
     {
       "id": "a41aeb80-362e-4f02-a8e6-04519faec8bf",
-      "name": "Geprek Sambal kosek 1",
+      "name": "Geprek Sambal Kosek 1",
       "category": "Paket Geprek Kosek",
       "description": "Sayap geprek + nasi + es teh",
       "price": 19000,
@@ -869,7 +868,7 @@
       "search_terms": "paket geprek kosek 1 sayap pedas",
       "active": true,
       "sort_order": 10630,
-      "updated_at": "2026-10-16T08:37:21.677+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "a5658865-ed73-48b2-b557-b18b9342f83c",
@@ -1007,37 +1006,37 @@
       "id": "8619d14e-bb60-4ea5-a9c5-4e28e92ae61a",
       "name": "Hot Cheesy Sayap",
       "category": "Paket Hot Cheesy",
-      "description": "Satuan",
+      "description": "Ayam sayap saus hot cheesy (satuan)",
       "price": 12000,
       "image_url": "img/sayap-hc.webp",
       "search_terms": "hot cheesy keju sayap satuan",
       "active": true,
       "sort_order": 11750,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "f7e36870-f4ff-4720-bc4c-bd5bdfab9acd",
       "name": "Hot Cheesy Paha Bawah",
       "category": "Paket Hot Cheesy",
-      "description": "Satuan",
+      "description": "Ayam paha bawah saus hot cheesy (satuan)",
       "price": 13000,
       "image_url": "img/paha-bawah-hc.webp",
       "search_terms": "hot cheesy keju paha bawah satuan",
       "active": true,
       "sort_order": 11760,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "59241103-88c3-48d6-a9c2-7af9d0e3abb1",
       "name": "Hot Cheesy Dada/Paha Atas",
       "category": "Paket Hot Cheesy",
-      "description": "Satuan",
+      "description": "Ayam dada/paha atas saus hot cheesy (satuan)",
       "price": 15000,
       "image_url": "img/dada-hc.webp",
       "search_terms": "hot cheesy keju dada paha atas satuan",
       "active": true,
       "sort_order": 11770,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "169d9835-9f21-4ca0-ace5-e2b449322518",

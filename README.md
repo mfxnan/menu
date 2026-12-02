@@ -9,7 +9,7 @@ Website **daftar menu dan harga online** yang 100% statis untuk Rocket Chicken o
 - Navigasi kategori dengan carousel responsif (Splide) dan urutan kategori yang diatur dari JSON.
 - **Pencarian lintas semua kategori** berdasarkan nama, deskripsi, kategori, dan kata pencarian tambahan.
 - Tombol cepat ke **WhatsApp**, **Google Maps**, serta **Instagram / TikTok / Facebook** (tombol medsos yang dikosongkan otomatis tersembunyi).
-- Seluruh foto produk, logo, dan gambar hero disimpan lokal dalam format **WebP** yang ringan (~1,5 MB untuk seluruh 35 gambar).
+- Seluruh foto produk, logo, dan gambar hero disimpan lokal dalam format **WebP** & JPEG teroptimasi di folder `img/`.
 
 ### Panel Admin Statis (`admin.html`)
 - Tampilan dashboard modern dengan navigasi sidebar (**Ringkasan, Produk, Kategori, Pengaturan**) yang berjalan 100% statis di browser tanpa backend/database.

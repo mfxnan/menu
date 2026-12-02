@@ -11,7 +11,6 @@ const DEFAULT_CATEGORY_ORDER = [
     'Paket Rocket',
     'Paket Sehat',
     'Paket Roma',
-    'Paket Geprek',
     'Paket Geprek Kosek',
     'Paket Geprek Matah',
     'Paket Geprek Terasi',
@@ -300,8 +299,8 @@ function renderMenu() {
             const image = document.createElement('img');
             image.src = item.image_url;
             image.alt = item.name;
-            image.loading = 'lazy';
-            image.decoding = 'async';
+            image.loading = index < 8 ? 'eager' : 'lazy';
+            image.decoding = index < 8 ? 'sync' : 'async';
             image.onerror = () => {
                 image.remove();
                 photo.prepend(makeElement('div', 'photo-fallback', 'Foto menu'));

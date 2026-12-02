@@ -15,7 +15,6 @@
         'Paket Rocket',
         'Paket Sehat',
         'Paket Roma',
-        'Paket Geprek',
         'Paket Geprek Kosek',
         'Paket Geprek Matah',
         'Paket Geprek Terasi',
