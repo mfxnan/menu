@@ -20,15 +20,29 @@ const DEFAULT_CATEGORY_ORDER = [
 
 const menuGrid = document.getElementById('menuGrid');
 const categoryList = document.getElementById('categoryList');
+const catalogTools = document.querySelector('.catalog-tools');
+const menuSection = document.getElementById('menu');
 const statusLabel = document.getElementById('connectionStatus');
 const searchInput = document.getElementById('searchInput');
 const clearSearchBtn = document.getElementById('clearSearch');
+const backToTopBtn = document.getElementById('backToTop');
+const menuModal = document.getElementById('menuModal');
+const modalCloseBtn = document.getElementById('modalCloseBtn');
+const modalPhoto = document.getElementById('modalPhoto');
+const modalCategory = document.getElementById('modalCategory');
+const modalTitle = document.getElementById('modalTitle');
+const modalDescription = document.getElementById('modalDescription');
+const modalPrice = document.getElementById('modalPrice');
+const modalWaBtn = document.getElementById('modalWaBtn');
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 
 let menuItems = [];
 let categoryOrder = [...DEFAULT_CATEGORY_ORDER];
 let activeCategory = '';
 let categoryCarousel = null;
+let outletPhone = '';
+let outletLabel = 'Rocket Chicken KS Tubun';
+let lastFocusedCard = null;
 let toastTimeout;
 
 function showToast(message) {
@@ -93,6 +107,8 @@ function applyOutletInfo(outlet) {
     document.getElementById('footerOutlet').textContent = `${name} · ${branch}`;
 
     const phone = String(outlet.whatsapp || '').replace(/\D/g, '');
+    outletPhone = phone;
+    outletLabel = branch ? `${name} (${branch.split('-')[0].trim()})` : name;
     const waText = String(outlet.whatsapp_message || 'Halo Rocket Chicken KS Tubun, saya ingin bertanya tentang menu dan harga.').trim();
     const waHref = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(waText)}` : '';
 
@@ -176,7 +192,13 @@ function renderCategories() {
             categoryButton.classList.toggle('active', isActive);
             categoryButton.setAttribute('aria-pressed', String(isActive));
         });
-        if (changed || hadSearch) renderMenu();
+        if (changed || hadSearch) {
+            renderMenu();
+            if (catalogTools?.classList.contains('is-stuck') && menuSection) {
+                const top = menuSection.getBoundingClientRect().top + window.scrollY - 8;
+                window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+            }
+        }
     };
 
     const goToCategoryIndex = targetIndex => {
@@ -293,6 +315,9 @@ function renderMenu() {
     filtered.forEach((item, index) => {
         const card = makeElement('article', 'menu-card');
         card.style.animationDelay = `${Math.min(index * 30, 180)}ms`;
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `Lihat detail ${item.name}, ${rupiah.format(item.price)}`);
 
         const photo = makeElement('div', 'menu-photo');
         if (item.image_url) {
@@ -317,11 +342,74 @@ function renderMenu() {
 
         const priceRow = makeElement('div', 'menu-price-row');
         priceRow.append(makeElement('div', 'menu-price', rupiah.format(item.price)));
+        priceRow.append(makeElement('span', 'menu-detail-hint', 'Detail ↗'));
         content.append(priceRow);
 
         card.append(photo, content);
+        card.addEventListener('click', () => openMenuModal(item, card));
+        card.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openMenuModal(item, card);
+            }
+        });
         menuGrid.append(card);
     });
+}
+
+function openMenuModal(item, triggerEl = null) {
+    if (!menuModal || !item) return;
+    lastFocusedCard = triggerEl;
+
+    modalPhoto.replaceChildren();
+    if (item.image_url) {
+        const img = document.createElement('img');
+        img.src = item.image_url;
+        img.alt = item.name;
+        img.onerror = () => {
+            modalPhoto.replaceChildren(makeElement('div', 'photo-fallback', 'Foto menu'));
+        };
+        modalPhoto.append(img);
+    } else {
+        modalPhoto.append(makeElement('div', 'photo-fallback', 'Rocket Chicken'));
+    }
+
+    modalCategory.textContent = item.category || 'Menu';
+    modalTitle.textContent = item.name;
+    modalDescription.textContent = item.description || 'Menu Rocket Chicken favoritmu.';
+    modalPrice.textContent = rupiah.format(item.price);
+
+    if (outletPhone) {
+        const message = `Halo ${outletLabel}, saya ingin bertanya tentang menu ${item.name} (${rupiah.format(item.price)}).`;
+        modalWaBtn.href = `https://wa.me/${outletPhone}?text=${encodeURIComponent(message)}`;
+        modalWaBtn.classList.remove('hidden');
+    } else {
+        modalWaBtn.removeAttribute('href');
+        modalWaBtn.classList.add('hidden');
+    }
+
+    menuModal.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    modalCloseBtn?.focus();
+}
+
+function closeMenuModal() {
+    if (!menuModal || menuModal.classList.contains('hidden')) return;
+    menuModal.classList.add('hidden');
+    document.body.classList.remove('modal-open');
+    if (lastFocusedCard && document.contains(lastFocusedCard)) {
+        lastFocusedCard.focus();
+    }
+    lastFocusedCard = null;
+}
+
+function updateScrollUI() {
+    const y = window.scrollY || document.documentElement.scrollTop;
+    backToTopBtn?.classList.toggle('visible', y > 480);
+    if (catalogTools) {
+        const stuck = catalogTools.getBoundingClientRect().top <= 1 && y > 200;
+        catalogTools.classList.toggle('is-stuck', stuck);
+    }
 }
 
 function formatUpdatedDate(isoString) {
@@ -373,4 +461,17 @@ clearSearchBtn.addEventListener('click', () => {
 });
 document.getElementById('refreshMenu').addEventListener('click', loadMenu);
 
+modalCloseBtn?.addEventListener('click', closeMenuModal);
+menuModal?.addEventListener('click', event => {
+    if (event.target === menuModal) closeMenuModal();
+});
+window.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMenuModal();
+});
+backToTopBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+window.addEventListener('scroll', updateScrollUI, { passive: true });
+
 loadMenu();
+updateScrollUI();

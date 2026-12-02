@@ -123,13 +123,25 @@ h1, h2, h3, p { margin-top: 0; }
 .connection.error::before { background: var(--red); }
 
 .catalog-tools {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 14px 0;
+    margin-inline: -10px;
+    padding: 12px 10px;
+    background: rgba(245, 244, 240, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border-top: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
+    transition: box-shadow .18s ease, border-color .18s ease;
+}
+.catalog-tools.is-stuck {
+    border-top-color: transparent;
+    box-shadow: 0 8px 20px rgba(32, 33, 31, 0.08);
 }
 .category-carousel { flex: 1 1 auto; min-width: 0; visibility: visible; }
 .category-carousel .splide__track {
@@ -189,7 +201,18 @@ h1, h2, h3, p { margin-top: 0; }
     border: 1px solid var(--line);
     border-radius: 6px;
     background: var(--white);
+    cursor: pointer;
     animation: enter .35s ease both;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.menu-card:hover {
+    transform: translateY(-2px);
+    border-color: #cac8be;
+    box-shadow: 0 10px 24px rgba(32, 33, 31, 0.08);
+}
+.menu-card:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
 }
 .menu-photo { position: relative; aspect-ratio: 1.35; overflow: hidden; background: #e5e1d8; }
 .menu-photo img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .3s ease; }
@@ -217,6 +240,13 @@ h1, h2, h3, p { margin-top: 0; }
     border-top: 1px solid #ecebe6;
 }
 .menu-price { color: var(--ink); font-size: 16px; font-weight: 700; }
+.menu-detail-hint {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    transition: color .16s ease;
+}
+.menu-card:hover .menu-detail-hint { color: var(--red); }
 
 .empty-state {
     grid-column: 1 / -1;
@@ -266,7 +296,7 @@ footer { padding: 19px 0 28px; border-top: 1px solid var(--line); color: var(--m
 
 #toast {
     position: fixed;
-    z-index: 10;
+    z-index: 40;
     right: 20px;
     bottom: 20px;
     max-width: min(400px, calc(100% - 40px));
@@ -282,6 +312,119 @@ footer { padding: 19px 0 28px; border-top: 1px solid var(--line); color: var(--m
     transition: .2s ease;
 }
 #toast.visible { opacity: 1; transform: translateY(0); }
+
+.back-to-top {
+    position: fixed;
+    z-index: 25;
+    right: 20px;
+    bottom: 22px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 50%;
+    background: var(--ink);
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(20, 20, 18, 0.24);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease, background .16s ease;
+}
+.back-to-top.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+.back-to-top:hover { background: var(--red); }
+
+body.modal-open { overflow: hidden; }
+
+.menu-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(20, 19, 17, 0.62);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    overflow-y: auto;
+}
+.menu-modal-card {
+    position: relative;
+    width: min(500px, 100%);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 24px 56px rgba(15, 14, 12, 0.3);
+    animation: enter .22s ease both;
+}
+.modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(32, 33, 31, 0.12);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    transition: background .15s ease, transform .15s ease;
+}
+.modal-close:hover { background: var(--white); transform: scale(1.05); }
+.modal-photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 360px;
+    background: #f1efe9;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+.modal-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+.modal-body { padding: 18px 20px 20px; }
+.modal-body h3 {
+    margin: 0 0 8px;
+    font: 600 28px/1.1 var(--display);
+}
+.modal-description {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+}
+.modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 14px;
+    border-top: 1px solid #ecebe6;
+}
+.modal-price {
+    font: 700 22px/1 var(--body);
+    color: var(--ink);
+}
 
 .skeleton {
     grid-column: 1 / -1;
@@ -320,13 +463,18 @@ footer { padding: 19px 0 28px; border-top: 1px solid var(--line); color: var(--m
     .hero-photo::after { background: linear-gradient(0deg, rgba(199, 46, 37, .22), transparent 65%); }
     .catalog-head { align-items: start; flex-direction: column; margin-top: 30px; gap: 10px; }
     .catalog-head h2 { font-size: 31px; }
-    .catalog-tools { align-items: stretch; flex-direction: column-reverse; gap: 10px; }
+    .catalog-tools { align-items: stretch; flex-direction: column-reverse; gap: 8px; margin-inline: -14px; padding: 10px 14px; }
     .search-box { flex-basis: auto; }
     .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .menu-content { padding: 11px; }
     .menu-content h3 { font-size: 17px; }
     .menu-description { font-size: 11px; margin-bottom: 10px; }
     .menu-price { font-size: 14px; }
+    .menu-detail-hint { font-size: 10px; }
+    .modal-body { padding: 15px 16px 16px; }
+    .modal-body h3 { font-size: 24px; }
+    .modal-footer .button { width: 100%; }
+    .back-to-top { right: 14px; bottom: 16px; width: 42px; height: 42px; }
     .contact-band { padding: 20px; }
     .contact-actions { width: 100%; }
     .contact-actions .button { flex: 1 1 calc(50% - 5px); min-height: 44px; }
