@@ -421,36 +421,11 @@ function formatUpdatedDate(isoString) {
     return `Diperbarui ${date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }
 
-function renderFullPriceList() {
-    const container = document.getElementById('fullPriceList');
-    const summaryTitle = document.getElementById('fullPriceSummary');
-    if (!container || !menuItems.length) return;
-
-    const sorted = sortItemsForDisplay(menuItems);
-    const grouped = new Map();
-    sorted.forEach(item => {
-        if (!grouped.has(item.category)) grouped.set(item.category, []);
-        grouped.get(item.category).push(item);
-    });
-
-    if (summaryTitle) {
-        summaryTitle.textContent = `Lihat Daftar Harga Lengkap Semua Kategori (${sorted.length} Menu)`;
-    }
-
-    container.replaceChildren();
-    grouped.forEach((items, category) => {
-        const box = makeElement('div', 'price-cat-box');
-        box.append(makeElement('h3', '', category));
-        const list = makeElement('ul', 'price-cat-list');
-        items.forEach(item => {
-            const li = document.createElement('li');
-            li.append(makeElement('span', '', item.name));
-            li.append(makeElement('strong', '', rupiah.format(item.price)));
-            list.append(li);
-        });
-        box.append(list);
-        container.append(box);
-    });
+function updatePriceLinkSummary() {
+    const countEl = document.getElementById('priceLinkCount');
+    if (!countEl || !menuItems.length) return;
+    const categories = new Set(menuItems.map(item => item.category));
+    countEl.textContent = `${menuItems.length} menu aktif dalam ${categories.size} kategori`;
 }
 
 async function loadMenu() {
@@ -485,7 +460,7 @@ async function loadMenu() {
     menuItems = rawList.map(normalizeMenuItem).filter(Boolean);
     renderCategories();
     renderMenu();
-    renderFullPriceList();
+    updatePriceLinkSummary();
 }
 
 searchInput.addEventListener('input', renderMenu);
