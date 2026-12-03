@@ -1438,14 +1438,6 @@
     });
     $('closeProductModalBtn').addEventListener('click', closeProductModal);
     $('cancelProductModalBtn').addEventListener('click', closeProductModal);
-    $('productModal').addEventListener('click', event => {
-        if (event.target === $('productModal')) closeProductModal();
-    });
-    window.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && !$('productModal').classList.contains('hidden')) {
-            closeProductModal();
-        }
-    });
 
     // Categories
     $('addCategoryForm').addEventListener('submit', event => {
