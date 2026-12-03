@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T08:45:38.517082+00:00",
+  "updated_at": "2026-12-03T08:54:13.537130+00:00",
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
@@ -32,6 +32,30 @@
   ],
   "menus": [
     {
+      "id": "5bfc8502-0bfd-499e-8bd7-11bb81435ec8",
+      "name": "Es Teh Jumbo",
+      "category": "Menu Baru",
+      "description": "Es Teh Jumbo",
+      "price": 5000,
+      "image_url": "",
+      "search_terms": "Es Teh Jumbo",
+      "active": true,
+      "sort_order": 1,
+      "updated_at": "2026-12-02T04:18:30.443Z"
+    },
+    {
+      "id": "3d7d623b-40b5-48d1-abbd-6f70718f33fb",
+      "name": "Nasi Daun Jeruk",
+      "category": "Menu Baru",
+      "description": "Nasi Daun Jeruk",
+      "price": 6500,
+      "image_url": "",
+      "search_terms": "Nasi Daun jeruk",
+      "active": true,
+      "sort_order": 2,
+      "updated_at": "2026-12-03T08:45:38.517082+00:00"
+    },
+    {
       "id": "95c35f59-9c74-475a-ac74-fddb44b44087",
       "name": "Murmer 1",
       "category": "Paket Promo",
@@ -40,7 +64,7 @@
       "image_url": "img/murmer1.webp",
       "search_terms": "chicken steak ayam murmer 1 single promo",
       "active": true,
-      "sort_order": 10,
+      "sort_order": 1,
       "updated_at": "2026-10-17T10:27:57.776+00:00"
     },
     {
@@ -52,7 +76,7 @@
       "image_url": "img/murmer2.webp",
       "search_terms": "chicken steak ayam murmer 2 double promo",
       "active": true,
-      "sort_order": 20,
+      "sort_order": 2,
       "updated_at": "2026-10-17T10:40:43.381+00:00"
     },
     {
@@ -64,7 +88,7 @@
       "image_url": "img/murmer3.webp",
       "search_terms": "chicken steak ayam murmer 3 single nasi es teh promo",
       "active": true,
-      "sort_order": 30,
+      "sort_order": 3,
       "updated_at": "2026-10-17T10:40:57.402+00:00"
     },
     {
@@ -76,7 +100,7 @@
       "image_url": "img/murmer4.webp",
       "search_terms": "chicken steak ayam murmer 4 double es teh promo",
       "active": true,
-      "sort_order": 40,
+      "sort_order": 4,
       "updated_at": "2026-10-17T10:41:12.506+00:00"
     },
     {
@@ -88,104 +112,8 @@
       "image_url": "img/fbucket1.webp",
       "search_terms": "family bucket ayam 1 keluarga promo",
       "active": true,
-      "sort_order": 90,
+      "sort_order": 5,
       "updated_at": "2026-10-17T10:49:47.767+00:00"
-    },
-    {
-      "id": "187b0d64-aacf-4662-b9b2-1dc5e682cd7b",
-      "name": "Paha Bawah Geprek Terasi",
-      "category": "Paket Geprek Terasi",
-      "description": "Paha Bawah Geprek dengan Sambal Terasi",
-      "price": 13000,
-      "image_url": "img/paha-bawah-terasi.webp",
-      "search_terms": "Paha Bawah Geprek Terasi",
-      "active": true,
-      "sort_order": 10810,
-      "updated_at": "2026-12-01T13:02:18.044896+00:00"
-    },
-    {
-      "id": "23455002-e545-4cea-950f-a2d67b0f77f0",
-      "name": "Paha Bawah Geprek Matah",
-      "category": "Paket Geprek Matah",
-      "description": "Paha Bawah Geprek dengan sambal Matah",
-      "price": 13000,
-      "image_url": "img/paha-bawah-matah.webp",
-      "search_terms": "Paha Bawah Geprek sambal Matah",
-      "active": true,
-      "sort_order": 10740,
-      "updated_at": "2026-12-01T13:02:18.044896+00:00"
-    },
-    {
-      "id": "278ecb3b-eae6-4eaa-9e03-51c1143bbc4b",
-      "name": "Dada/Paha Atas Geprek Matah",
-      "category": "Paket Geprek Matah",
-      "description": "Dada/Paha Atas Geprek Dengan Sambal Matah",
-      "price": 16000,
-      "image_url": "img/dada-matah.webp",
-      "search_terms": "Dada/Paha Atas Geprek Matah",
-      "active": true,
-      "sort_order": 10750,
-      "updated_at": "2026-12-01T13:02:18.044896+00:00"
-    },
-    {
-      "id": "33119e77-ed11-4efc-a1f2-c8ec79b268cd",
-      "name": "Bucket 4",
-      "category": "Paket Bucket",
-      "description": "Ayam utuh sambal geprek/cheese level dengan box bucket",
-      "price": 80000,
-      "image_url": "img/bucket4.webp",
-      "search_terms": "ayam utuh sambal geprek hot cheese level  bucket",
-      "active": true,
-      "sort_order": 5440,
-      "updated_at": "2026-12-01T13:16:11.308402+00:00"
-    },
-    {
-      "id": "4e0c2151-70c6-44bc-b887-cb5912978bf6",
-      "name": "Paha Bawah Geprek Sambal Kosek",
-      "category": "Paket Geprek Kosek",
-      "description": "Paha bawah geprek dengan sambal kosek",
-      "price": 13000,
-      "image_url": "img/paha-bawah-kosek.webp",
-      "search_terms": "paha bawah geprek sambal kosek pedas",
-      "active": true,
-      "sort_order": 10670,
-      "updated_at": "2026-12-02T00:05:48.121758+00:00"
-    },
-    {
-      "id": "51932cab-853c-487e-a905-0c540e4e0f49",
-      "name": "Dada/Paha Atas Geprek Terasi",
-      "category": "Paket Geprek Terasi",
-      "description": "Dada/Paha Atas Geprek Dengan Sambal Terasi",
-      "price": 16000,
-      "image_url": "img/dada-terasi.webp",
-      "search_terms": "Dada/Paha Atas Geprek Terasi",
-      "active": true,
-      "sort_order": 10820,
-      "updated_at": "2026-12-01T13:02:18.044896+00:00"
-    },
-    {
-      "id": "6d160c34-5b80-44f9-aa28-0a13f5ebf42a",
-      "name": "Sayap Geprek Sambal Kosek",
-      "category": "Paket Geprek Kosek",
-      "description": "Sayap geprek dengan sambal kosek",
-      "price": 12000,
-      "image_url": "img/sayap-kosek.webp",
-      "search_terms": "sayap geprek sambal kosek pedas",
-      "active": true,
-      "sort_order": 10660,
-      "updated_at": "2026-12-02T00:05:48.121758+00:00"
-    },
-    {
-      "id": "6e67c24d-ab38-48cc-ae31-33c36a3a1071",
-      "name": "Dada/Paha Atas Geprek Sambal Kosek",
-      "category": "Paket Geprek Kosek",
-      "description": "Dada/paha atas geprek dengan sambal kosek",
-      "price": 16000,
-      "image_url": "img/dada-kosek.webp",
-      "search_terms": "dada paha atas geprek sambal kosek pedas",
-      "active": true,
-      "sort_order": 10680,
-      "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
       "id": "75f9dfa7-571c-4c1f-8dd2-acf075a89048",
@@ -196,44 +124,8 @@
       "image_url": "img/fbucket2.webp",
       "search_terms": "family bucket ayam 2 keluarga promo",
       "active": true,
-      "sort_order": 100,
+      "sort_order": 6,
       "updated_at": "2026-10-17T10:50:05.547+00:00"
-    },
-    {
-      "id": "c1782fbf-06a3-408e-bf90-aa262c8ff62a",
-      "name": "Sayap Geprek Matah",
-      "category": "Paket Geprek Matah",
-      "description": "Sayap Geprek Dengan Sambal Matah",
-      "price": 12000,
-      "image_url": "img/sayap-matah.webp",
-      "search_terms": "Sayap Geprek Dengan Sambal Matah",
-      "active": true,
-      "sort_order": 10730,
-      "updated_at": "2026-12-01T13:02:18.044896+00:00"
-    },
-    {
-      "id": "cacd4c31-578e-4158-9913-ad6437523cca",
-      "name": "Sayap Geprek Terasi",
-      "category": "Paket Geprek Terasi",
-      "description": "Sayap Geprek Dengan Sambal Terasi",
-      "price": 12000,
-      "image_url": "img/sayap-terasi.webp",
-      "search_terms": "Sayap Geprek sambal Terasi",
-      "active": true,
-      "sort_order": 10800,
-      "updated_at": "2026-12-01T13:02:18.044896+00:00"
-    },
-    {
-      "id": "cf3e1c96-8884-419f-b180-8c170f41a0cb",
-      "name": "Bucket 3",
-      "category": "Paket Bucket",
-      "description": "Ayam utuh original dengan box bucket",
-      "price": 70000,
-      "image_url": "img/bucket3.webp",
-      "search_terms": "bucket 3 ayam utuh original",
-      "active": true,
-      "sort_order": 5430,
-      "updated_at": "2026-12-01T13:16:11.308402+00:00"
     },
     {
       "id": "8d222b2d-2d8a-4ef1-8b4a-550ae396ffd1",
@@ -244,7 +136,7 @@
       "image_url": "img/fbucket3.webp",
       "search_terms": "family bucket ayam 3 keluarga promo",
       "active": true,
-      "sort_order": 110,
+      "sort_order": 7,
       "updated_at": "2026-10-17T10:50:20.86+00:00"
     },
     {
@@ -256,7 +148,7 @@
       "image_url": "img/fbucket4.webp",
       "search_terms": "family bucket ayam 4 keluarga promo",
       "active": true,
-      "sort_order": 120,
+      "sort_order": 8,
       "updated_at": "2026-10-17T10:50:35.707+00:00"
     },
     {
@@ -268,7 +160,7 @@
       "image_url": "img/cat1.webp",
       "search_terms": "catering 1 nasi sayap paha bawah",
       "active": true,
-      "sort_order": 1130,
+      "sort_order": 1,
       "updated_at": "2026-12-02T04:27:10.885Z"
     },
     {
@@ -280,7 +172,7 @@
       "image_url": "img/cat2.webp",
       "search_terms": "catering 2 nasi dada paha atas",
       "active": true,
-      "sort_order": 1140,
+      "sort_order": 2,
       "updated_at": "2026-12-02T04:27:18.924Z"
     },
     {
@@ -292,7 +184,7 @@
       "image_url": "img/cat3.webp",
       "search_terms": "catering 3 nasi sayap paha bawah air mineral cup",
       "active": true,
-      "sort_order": 1150,
+      "sort_order": 3,
       "updated_at": "2026-12-02T04:27:30.442Z"
     },
     {
@@ -304,7 +196,7 @@
       "image_url": "img/cat4.webp",
       "search_terms": "catering 4 nasi dada paha atas air mineral cup",
       "active": true,
-      "sort_order": 1160,
+      "sort_order": 4,
       "updated_at": "2026-12-02T04:27:36.877Z"
     },
     {
@@ -316,7 +208,7 @@
       "image_url": "img/segar1.webp",
       "search_terms": "paket segar 1 sayap es teh",
       "active": true,
-      "sort_order": 2170,
+      "sort_order": 1,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -328,7 +220,7 @@
       "image_url": "img/segar1.webp",
       "search_terms": "paket segar 1 bungkus bawa pulang sayap es teh",
       "active": true,
-      "sort_order": 2180,
+      "sort_order": 2,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -340,7 +232,7 @@
       "image_url": "img/segar2.webp",
       "search_terms": "paket segar 2 steak ayam es teh",
       "active": true,
-      "sort_order": 2190,
+      "sort_order": 3,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -352,7 +244,7 @@
       "image_url": "img/segar3.webp",
       "search_terms": "paket segar 3 burger ayam es teh",
       "active": true,
-      "sort_order": 2200,
+      "sort_order": 4,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -364,7 +256,7 @@
       "image_url": "img/segar4.webp",
       "search_terms": "paket segar 4 paha bawah nasi es teh",
       "active": true,
-      "sort_order": 2210,
+      "sort_order": 5,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -376,7 +268,7 @@
       "image_url": "img/segar5.webp",
       "search_terms": "paket segar 5 nasi goreng nasgor telur es teh",
       "active": true,
-      "sort_order": 2220,
+      "sort_order": 6,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -388,7 +280,7 @@
       "image_url": "img/segar6.webp",
       "search_terms": "paket segar 6 chicken strips ayam nasi es teh",
       "active": true,
-      "sort_order": 2230,
+      "sort_order": 7,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -400,7 +292,7 @@
       "image_url": "img/segar7.webp",
       "search_terms": "paket segar 7 dada paha atas nasi es teh",
       "active": true,
-      "sort_order": 2240,
+      "sort_order": 8,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -412,7 +304,7 @@
       "image_url": "img/nasi.webp",
       "search_terms": "nasi putih tambahan",
       "active": true,
-      "sort_order": 3250,
+      "sort_order": 1,
       "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
@@ -424,7 +316,7 @@
       "image_url": "img/perkedel.webp",
       "search_terms": "perkedel kentang",
       "active": true,
-      "sort_order": 3260,
+      "sort_order": 2,
       "updated_at": "2026-10-17T11:01:36.544+00:00"
     },
     {
@@ -436,7 +328,7 @@
       "image_url": "img/kentang-goreng.webp",
       "search_terms": "french fries kentang goreng",
       "active": true,
-      "sort_order": 3270,
+      "sort_order": 3,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -448,7 +340,7 @@
       "image_url": "img/cstrips.webp",
       "search_terms": "chicken strips ayam 3 pcs",
       "active": true,
-      "sort_order": 3280,
+      "sort_order": 4,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -460,7 +352,7 @@
       "image_url": "img/chicken-burger.webp",
       "search_terms": "chicken burger ayam",
       "active": true,
-      "sort_order": 3290,
+      "sort_order": 5,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -472,7 +364,7 @@
       "image_url": "img/chicken-steak.webp",
       "search_terms": "chicken steak ayam",
       "active": true,
-      "sort_order": 3300,
+      "sort_order": 6,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -484,7 +376,7 @@
       "image_url": "img/chicken-cheese-burger.webp",
       "search_terms": "chicken cheese burger ayam keju",
       "active": true,
-      "sort_order": 3310,
+      "sort_order": 7,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -496,7 +388,7 @@
       "image_url": "img/nasi-goreng.webp",
       "search_terms": "nasi goreng nasgor telur ceplok",
       "active": true,
-      "sort_order": 3320,
+      "sort_order": 8,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -508,7 +400,7 @@
       "image_url": "img/mixplater.webp",
       "search_terms": "mix platter kentang sosis nugget camilan",
       "active": true,
-      "sort_order": 3330,
+      "sort_order": 9,
       "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
@@ -520,7 +412,7 @@
       "image_url": "img/beef-steak.webp",
       "search_terms": "beef steak sapi menu baru",
       "active": true,
-      "sort_order": 3340,
+      "sort_order": 10,
       "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
@@ -532,7 +424,7 @@
       "image_url": "img/beef-cheese-burger.webp",
       "search_terms": "beef cheese burger sapi keju menu baru",
       "active": true,
-      "sort_order": 3350,
+      "sort_order": 11,
       "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
@@ -544,7 +436,7 @@
       "image_url": "img/beef-burger.webp",
       "search_terms": "beef burger sapi menu baru",
       "active": true,
-      "sort_order": 3360,
+      "sort_order": 12,
       "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
@@ -556,7 +448,7 @@
       "image_url": "img/sayap.webp",
       "search_terms": "ayam goreng sayap crispy",
       "active": true,
-      "sort_order": 4370,
+      "sort_order": 1,
       "updated_at": "2026-10-16T11:05:35.316+00:00"
     },
     {
@@ -568,7 +460,7 @@
       "image_url": "img/paha-bawah.webp",
       "search_terms": "ayam goreng paha bawah upin ipin",
       "active": true,
-      "sort_order": 4380,
+      "sort_order": 2,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -580,7 +472,7 @@
       "image_url": "img/paha-atas.webp",
       "search_terms": "ayam goreng paha atas crispy",
       "active": true,
-      "sort_order": 4390,
+      "sort_order": 3,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -592,7 +484,7 @@
       "image_url": "img/dada.webp",
       "search_terms": "ayam goreng dada mentok",
       "active": true,
-      "sort_order": 4400,
+      "sort_order": 4,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -604,7 +496,7 @@
       "image_url": "img/bucket1.webp",
       "search_terms": "bucket ayam 1 dada paha atas sayap  paha bawah",
       "active": true,
-      "sort_order": 5410,
+      "sort_order": 1,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -616,8 +508,32 @@
       "image_url": "img/bucket2.webp",
       "search_terms": "bucket ayam 2 dada paha atas sayap paha  bawah chicken strips",
       "active": true,
-      "sort_order": 5420,
+      "sort_order": 2,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
+    },
+    {
+      "id": "cf3e1c96-8884-419f-b180-8c170f41a0cb",
+      "name": "Bucket 3",
+      "category": "Paket Bucket",
+      "description": "Ayam utuh original dengan box bucket",
+      "price": 70000,
+      "image_url": "img/bucket3.webp",
+      "search_terms": "bucket 3 ayam utuh original",
+      "active": true,
+      "sort_order": 3,
+      "updated_at": "2026-12-01T13:16:11.308402+00:00"
+    },
+    {
+      "id": "33119e77-ed11-4efc-a1f2-c8ec79b268cd",
+      "name": "Bucket 4",
+      "category": "Paket Bucket",
+      "description": "Ayam utuh sambal geprek/cheese level dengan box bucket",
+      "price": 80000,
+      "image_url": "img/bucket4.webp",
+      "search_terms": "ayam utuh sambal geprek hot cheese level  bucket",
+      "active": true,
+      "sort_order": 4,
+      "updated_at": "2026-12-01T13:16:11.308402+00:00"
     },
     {
       "id": "7039d245-147d-4023-8c12-10617c7a45e2",
@@ -628,7 +544,7 @@
       "image_url": "img/ayam-utuh.webp",
       "search_terms": "ayam utuh original",
       "active": true,
-      "sort_order": 6430,
+      "sort_order": 1,
       "updated_at": "2026-10-16T12:01:32.97+00:00"
     },
     {
@@ -640,7 +556,7 @@
       "image_url": "img/ayam-utuh-kosek.webp",
       "search_terms": "ayam utuh sambal geprek pedas",
       "active": true,
-      "sort_order": 6440,
+      "sort_order": 2,
       "updated_at": "2026-10-16T12:02:27.441+00:00"
     },
     {
@@ -652,7 +568,7 @@
       "image_url": "img/ayam-utuh-hc.webp",
       "search_terms": "ayam utuh hot cheesy keju",
       "active": true,
-      "sort_order": 6450,
+      "sort_order": 3,
       "updated_at": "2026-12-02T05:03:38.732Z"
     },
     {
@@ -664,7 +580,7 @@
       "image_url": "img/rocket-1.webp",
       "search_terms": "paket rocket 1 sayap ayam nasi teh",
       "active": true,
-      "sort_order": 7460,
+      "sort_order": 1,
       "updated_at": "2026-10-16T11:48:08.881+00:00"
     },
     {
@@ -676,7 +592,7 @@
       "image_url": "img/rocket-1.webp",
       "search_terms": "paket rocket 1 bungkus bawa pulang sayap nasi teh",
       "active": true,
-      "sort_order": 7470,
+      "sort_order": 2,
       "updated_at": "2026-10-16T11:48:18.096+00:00"
     },
     {
@@ -688,7 +604,7 @@
       "image_url": "img/rocket-12.webp",
       "search_terms": "paket rocket 2 steak ayam nasi teh",
       "active": true,
-      "sort_order": 7480,
+      "sort_order": 3,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -700,7 +616,7 @@
       "image_url": "img/rocket-3.webp",
       "search_terms": "paket rocket 3 burger ayam teh",
       "active": true,
-      "sort_order": 7490,
+      "sort_order": 4,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -712,7 +628,7 @@
       "image_url": "img/rocket-4.webp",
       "search_terms": "paket rocket 4 paha bawah nasi teh",
       "active": true,
-      "sort_order": 7500,
+      "sort_order": 5,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -724,7 +640,7 @@
       "image_url": "img/rocket-5.webp",
       "search_terms": "paket rocket 5 nasi goreng nasgor telur teh",
       "active": true,
-      "sort_order": 7510,
+      "sort_order": 6,
       "updated_at": "2026-10-16T11:56:26.334+00:00"
     },
     {
@@ -736,7 +652,7 @@
       "image_url": "img/rocket-14.webp",
       "search_terms": "paket rocket 6 chicken strips ayam nasi teh",
       "active": true,
-      "sort_order": 7520,
+      "sort_order": 7,
       "updated_at": "2026-10-16T11:56:44.26+00:00"
     },
     {
@@ -748,7 +664,7 @@
       "image_url": "img/rocket-15.webp",
       "search_terms": "paket rocket 7 dada paha atas nasi teh",
       "active": true,
-      "sort_order": 7530,
+      "sort_order": 8,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -760,7 +676,7 @@
       "image_url": "img/sehat1.webp",
       "search_terms": "paket sehat 1 sayap milo",
       "active": true,
-      "sort_order": 8540,
+      "sort_order": 1,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -772,7 +688,7 @@
       "image_url": "img/sehat2.webp",
       "search_terms": "paket sehat 2 burger ayam milo",
       "active": true,
-      "sort_order": 8550,
+      "sort_order": 2,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -784,7 +700,7 @@
       "image_url": "img/sehat3.webp",
       "search_terms": "paket sehat 3 dada paha atas nasi milo",
       "active": true,
-      "sort_order": 8560,
+      "sort_order": 3,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -796,7 +712,7 @@
       "image_url": "img/sehat4.webp",
       "search_terms": "paket sehat 4 chicken strips ayam nasi milo",
       "active": true,
-      "sort_order": 8570,
+      "sort_order": 4,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -808,7 +724,7 @@
       "image_url": "img/roma1.webp",
       "search_terms": "paket roma 1 nasi goreng nasgor teh botol",
       "active": true,
-      "sort_order": 9580,
+      "sort_order": 1,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -820,7 +736,7 @@
       "image_url": "img/roma2.webp",
       "search_terms": "paket roma 2 paha bawah nasi teh botol",
       "active": true,
-      "sort_order": 9590,
+      "sort_order": 2,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -832,7 +748,7 @@
       "image_url": "img/roma3.webp",
       "search_terms": "paket roma 3 steak ayam nasi teh botol",
       "active": true,
-      "sort_order": 9600,
+      "sort_order": 3,
       "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
@@ -844,7 +760,7 @@
       "image_url": "img/roma4.webp",
       "search_terms": "paket roma 4 dada paha atas nasi teh botol",
       "active": true,
-      "sort_order": 9610,
+      "sort_order": 4,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -856,7 +772,7 @@
       "image_url": "img/roma5.webp",
       "search_terms": "paket roma 5 chicken strips ayam nasi teh botol",
       "active": true,
-      "sort_order": 9620,
+      "sort_order": 5,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
     },
     {
@@ -868,7 +784,7 @@
       "image_url": "img/kosek1.webp",
       "search_terms": "paket geprek kosek 1 sayap pedas",
       "active": true,
-      "sort_order": 10630,
+      "sort_order": 1,
       "updated_at": "2026-12-02T00:05:48.121758+00:00"
     },
     {
@@ -880,7 +796,7 @@
       "image_url": "img/kosek2.webp",
       "search_terms": "paket geprek kosek 2  paha bawah pedas",
       "active": true,
-      "sort_order": 10640,
+      "sort_order": 2,
       "updated_at": "2026-10-16T08:38:09.002+00:00"
     },
     {
@@ -892,8 +808,56 @@
       "image_url": "img/kosek3.webp",
       "search_terms": "paket geprek kosek 3  dada/paha atas pedas",
       "active": true,
-      "sort_order": 10650,
+      "sort_order": 3,
       "updated_at": "2026-12-01T12:51:56.283988+00:00"
+    },
+    {
+      "id": "6d160c34-5b80-44f9-aa28-0a13f5ebf42a",
+      "name": "Sayap Geprek Sambal Kosek",
+      "category": "Paket Geprek Kosek",
+      "description": "Sayap geprek dengan sambal kosek",
+      "price": 12000,
+      "image_url": "img/sayap-kosek.webp",
+      "search_terms": "sayap geprek sambal kosek pedas",
+      "active": true,
+      "sort_order": 4,
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
+    },
+    {
+      "id": "4e0c2151-70c6-44bc-b887-cb5912978bf6",
+      "name": "Paha Bawah Geprek Sambal Kosek",
+      "category": "Paket Geprek Kosek",
+      "description": "Paha bawah geprek dengan sambal kosek",
+      "price": 13000,
+      "image_url": "img/paha-bawah-kosek.webp",
+      "search_terms": "paha bawah geprek sambal kosek pedas",
+      "active": true,
+      "sort_order": 5,
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
+    },
+    {
+      "id": "6e67c24d-ab38-48cc-ae31-33c36a3a1071",
+      "name": "Dada/Paha Atas Geprek Sambal Kosek",
+      "category": "Paket Geprek Kosek",
+      "description": "Dada/paha atas geprek dengan sambal kosek",
+      "price": 16000,
+      "image_url": "img/dada-kosek.webp",
+      "search_terms": "dada paha atas geprek sambal kosek pedas",
+      "active": true,
+      "sort_order": 6,
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
+    },
+    {
+      "id": "feb6dfc2-5405-44b0-af52-491642e56d6f",
+      "name": "Sambal Geprek",
+      "category": "Paket Geprek Kosek",
+      "description": "Sambal tambahan",
+      "price": 4000,
+      "image_url": "img/sambal-kosek.webp",
+      "search_terms": "sambal geprek kosek pedas tambahan",
+      "active": true,
+      "sort_order": 7,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
       "id": "516ce721-37f9-4ae7-a8f3-d83120baff93",
@@ -904,7 +868,7 @@
       "image_url": "img/matah1.webp",
       "search_terms": "paket geprek matah 1 sayap pedas",
       "active": true,
-      "sort_order": 10700,
+      "sort_order": 1,
       "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
@@ -916,7 +880,7 @@
       "image_url": "img/matah2.webp",
       "search_terms": "paket geprek matah 2 paha bawah pedas",
       "active": true,
-      "sort_order": 10710,
+      "sort_order": 2,
       "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
@@ -928,343 +892,43 @@
       "image_url": "img/matah3.webp",
       "search_terms": "paket geprek matah 3 dada paha atas pedas",
       "active": true,
-      "sort_order": 10720,
+      "sort_order": 3,
       "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
-      "id": "280de4d1-c2c5-48de-8370-76de12fc493b",
-      "name": "Geprek Sambal Terasi 1",
-      "category": "Paket Geprek Terasi",
-      "description": "Sayap terasi + nasi + es teh",
-      "price": 19000,
-      "image_url": "img/terasi1.webp",
-      "search_terms": "paket geprek terasi 1 sayap pedas",
-      "active": true,
-      "sort_order": 10770,
-      "updated_at": "2026-12-01T13:02:18.044896+00:00"
-    },
-    {
-      "id": "b9b170b7-d5b9-40a1-9691-6e88f4740b8c",
-      "name": "Geprek Sambal Terasi 2",
-      "category": "Paket Geprek Terasi",
-      "description": "Paha bawah terasi + nasi + es teh",
-      "price": 20000,
-      "image_url": "img/terasi2.webp",
-      "search_terms": "paket geprek terasi 2 paha bawah pedas",
-      "active": true,
-      "sort_order": 10780,
-      "updated_at": "2026-12-01T13:02:18.044896+00:00"
-    },
-    {
-      "id": "8101a903-87b2-4db0-881f-672fc3880ec6",
-      "name": "Geprek Sambal Terasi 3",
-      "category": "Paket Geprek Terasi",
-      "description": "Dada/paha atas terasi + nasi + es teh",
-      "price": 23000,
-      "image_url": "img/terasi3.webp",
-      "search_terms": "paket geprek terasi 3 dada paha atas pedas",
-      "active": true,
-      "sort_order": 10790,
-      "updated_at": "2026-12-01T13:02:18.044896+00:00"
-    },
-    {
-      "id": "05bd9bec-a0ed-432d-b87d-8b3bd9dfc5cf",
-      "name": "Hot Cheesy 1",
-      "category": "Paket Hot Cheesy",
-      "description": "Hot cheesy sayap + nasi + es teh",
-      "price": 19000,
-      "image_url": "img/hc1.webp",
-      "search_terms": "paket hot cheesy keju 1 sayap",
-      "active": true,
-      "sort_order": 11720,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "4d2a976b-ee52-4848-8ef6-2c1e089dae12",
-      "name": "Hot Cheesy 2",
-      "category": "Paket Hot Cheesy",
-      "description": "Hot cheesy paha bawah + nasi + es teh",
-      "price": 20000,
-      "image_url": "img/hc2.webp",
-      "search_terms": "paket hot cheesy keju 2 paha bawah",
-      "active": true,
-      "sort_order": 11730,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "faf06f61-9fb4-44dc-b86e-060152b0e99e",
-      "name": "Hot Cheesy 3",
-      "category": "Paket Hot Cheesy",
-      "description": "Hot cheesy dada/paha atas + nasi + es teh",
-      "price": 23000,
-      "image_url": "img/hc3.webp",
-      "search_terms": "paket hot cheesy keju 3 dada paha atas",
-      "active": true,
-      "sort_order": 11740,
-      "updated_at": "2026-12-01T12:51:56.283988+00:00"
-    },
-    {
-      "id": "8619d14e-bb60-4ea5-a9c5-4e28e92ae61a",
-      "name": "Hot Cheesy Sayap",
-      "category": "Paket Hot Cheesy",
-      "description": "Ayam sayap saus hot cheesy (satuan)",
+      "id": "c1782fbf-06a3-408e-bf90-aa262c8ff62a",
+      "name": "Sayap Geprek Matah",
+      "category": "Paket Geprek Matah",
+      "description": "Sayap Geprek Dengan Sambal Matah",
       "price": 12000,
-      "image_url": "img/sayap-hc.webp",
-      "search_terms": "hot cheesy keju sayap satuan",
+      "image_url": "img/sayap-matah.webp",
+      "search_terms": "Sayap Geprek Dengan Sambal Matah",
       "active": true,
-      "sort_order": 11750,
-      "updated_at": "2026-12-02T00:05:48.121758+00:00"
+      "sort_order": 4,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
-      "id": "f7e36870-f4ff-4720-bc4c-bd5bdfab9acd",
-      "name": "Hot Cheesy Paha Bawah",
-      "category": "Paket Hot Cheesy",
-      "description": "Ayam paha bawah saus hot cheesy (satuan)",
+      "id": "23455002-e545-4cea-950f-a2d67b0f77f0",
+      "name": "Paha Bawah Geprek Matah",
+      "category": "Paket Geprek Matah",
+      "description": "Paha Bawah Geprek dengan sambal Matah",
       "price": 13000,
-      "image_url": "img/paha-bawah-hc.webp",
-      "search_terms": "hot cheesy keju paha bawah satuan",
+      "image_url": "img/paha-bawah-matah.webp",
+      "search_terms": "Paha Bawah Geprek sambal Matah",
       "active": true,
-      "sort_order": 11760,
-      "updated_at": "2026-12-02T00:05:48.121758+00:00"
+      "sort_order": 5,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
-      "id": "59241103-88c3-48d6-a9c2-7af9d0e3abb1",
-      "name": "Hot Cheesy Dada/Paha Atas",
-      "category": "Paket Hot Cheesy",
-      "description": "Ayam dada/paha atas saus hot cheesy (satuan)",
-      "price": 15000,
-      "image_url": "img/dada-hc.webp",
-      "search_terms": "hot cheesy keju dada paha atas satuan",
+      "id": "278ecb3b-eae6-4eaa-9e03-51c1143bbc4b",
+      "name": "Dada/Paha Atas Geprek Matah",
+      "category": "Paket Geprek Matah",
+      "description": "Dada/Paha Atas Geprek Dengan Sambal Matah",
+      "price": 16000,
+      "image_url": "img/dada-matah.webp",
+      "search_terms": "Dada/Paha Atas Geprek Matah",
       "active": true,
-      "sort_order": 11770,
-      "updated_at": "2026-12-02T00:05:48.121758+00:00"
-    },
-    {
-      "id": "169d9835-9f21-4ca0-ace5-e2b449322518",
-      "name": "Saus Hot Cheesy",
-      "category": "Paket Hot Cheesy",
-      "description": "Saus tambahan",
-      "price": 4000,
-      "image_url": "img/sambal-hc.webp",
-      "search_terms": "saus hot cheesy keju tambahan",
-      "active": true,
-      "sort_order": 11780,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "1a69f765-675f-4e1c-b194-3e3e1e44f6ce",
-      "name": "Thai Green Tea",
-      "category": "Minuman",
-      "description": "Minuman spesial",
-      "price": 9000,
-      "image_url": "img/green-tea.webp",
-      "search_terms": "thai green tea minuman spesial",
-      "active": true,
-      "sort_order": 12790,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "f2537ea9-a207-42c9-ab2d-83c2a1a101d0",
-      "name": "Red Velvet",
-      "category": "Minuman",
-      "description": "Minuman spesial",
-      "price": 9000,
-      "image_url": "img/red-velvet.webp",
-      "search_terms": "red velvet minuman spesial",
-      "active": true,
-      "sort_order": 12800,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "18a6cf29-f807-440b-ab24-9d192d6fe43f",
-      "name": "Milky Mango",
-      "category": "Minuman",
-      "description": "Minuman spesial",
-      "price": 9000,
-      "image_url": "img/milky-manggo.webp",
-      "search_terms": "milky mango minuman spesial mangga",
-      "active": true,
-      "sort_order": 12810,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "0235601f-5c95-43a0-9742-e1164601737e",
-      "name": "Milkshake Float",
-      "category": "Minuman",
-      "description": "Varian strawberry / coklat",
-      "price": 9000,
-      "image_url": "img/milkshake-coklat.webp",
-      "search_terms": "milkshake float strawberry coklat",
-      "active": true,
-      "sort_order": 12820,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "b394956d-72e5-42f6-bc51-27a006b51181",
-      "name": "Variant Juices",
-      "category": "Minuman",
-      "description": "Jus aneka varian",
-      "price": 9000,
-      "image_url": "img/jus-mangga.webp",
-      "search_terms": "variant juices jus aneka buah",
-      "active": true,
-      "sort_order": 12830,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "250cd893-7ed7-4704-b2d9-ed095141fbc8",
-      "name": "Juice Durian",
-      "category": "Minuman",
-      "description": "Jus durian",
-      "price": 12000,
-      "image_url": "img/jus-durian.webp",
-      "search_terms": "juice durian jus",
-      "active": true,
-      "sort_order": 12840,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "5f7c3ae7-89d9-4c32-aa62-0053830b6454",
-      "name": "Juice Durian Float",
-      "category": "Minuman",
-      "description": "Jus durian dengan float",
-      "price": 13000,
-      "image_url": "img/jus-durian-float.webp",
-      "search_terms": "juice durian float jus",
-      "active": true,
-      "sort_order": 12850,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "93c2d0c5-b187-49cd-af68-ab1bf202fe51",
-      "name": "Teh Botol",
-      "category": "Minuman",
-      "description": "Minuman botol",
-      "price": 5000,
-      "image_url": "img/teh-botol.webp",
-      "search_terms": "teh botol minuman botol",
-      "active": true,
-      "sort_order": 12860,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "173d6218-7439-44a5-ab8d-d24667bcd0d7",
-      "name": "S-Tee",
-      "category": "Minuman",
-      "description": "Minuman botol",
-      "price": 3000,
-      "image_url": "img/stee.webp",
-      "search_terms": "s-tee minuman botol teh",
-      "active": true,
-      "sort_order": 12885,
-      "updated_at": "2026-12-01T13:12:29.063192+00:00"
-    },
-    {
-      "id": "d6b2994c-c5b7-44b3-9ce3-ef3ec3bb263b",
-      "name": "Fruit Tea",
-      "category": "Minuman",
-      "description": "Minuman botol",
-      "price": 5000,
-      "image_url": "img/fruit-tea.webp",
-      "search_terms": "fruit tea minuman botol",
-      "active": true,
-      "sort_order": 12880,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "ec05542e-f2e8-400d-bd60-865f3c9a8b77",
-      "name": "Es Teh",
-      "category": "Minuman",
-      "description": "Jumbo tambah Rp1.000",
-      "price": 4000,
-      "image_url": "img/es-teh.webp",
-      "search_terms": "es teh manis minuman jumbo",
-      "active": true,
-      "sort_order": 12890,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "8820f6e1-1645-4ed6-8694-63ba94cf9b3a",
-      "name": "Ice Cream",
-      "category": "Minuman",
-      "description": "Per porsi",
-      "price": 3000,
-      "image_url": "img/ice-cream-coklat.webp",
-      "search_terms": "ice cream es krim porsi",
-      "active": true,
-      "sort_order": 12900,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "356fcf77-04ca-4fb6-8576-1af52a77adfd",
-      "name": "Milo",
-      "category": "Minuman",
-      "description": "Minuman cokelat",
-      "price": 7000,
-      "image_url": "img/milo.webp",
-      "search_terms": "milo minuman cokelat",
-      "active": true,
-      "sort_order": 12910,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "72be01e5-d92e-478c-995e-78f6b1adc0e7",
-      "name": "Nestea Lemon Tea",
-      "category": "Minuman",
-      "description": "Minuman teh",
-      "price": 6000,
-      "image_url": "img/lemontea.webp",
-      "search_terms": "nestea lemon tea minuman teh",
-      "active": true,
-      "sort_order": 12920,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "48ed27e4-caf0-4c5b-8939-5e961ea0c1d9",
-      "name": "Air Mineral 600 ml",
-      "category": "Minuman",
-      "description": "Botol",
-      "price": 4000,
-      "image_url": "img/amb-600.webp",
-      "search_terms": "air mineral 600 ml botol putih",
-      "active": true,
-      "sort_order": 12930,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "9f49746d-ae38-4dd7-ac19-fe677571a8de",
-      "name": "Air Mineral 330 ml",
-      "category": "Minuman",
-      "description": "Botol",
-      "price": 3000,
-      "image_url": "img/amb-330.webp",
-      "search_terms": "air mineral 330 ml botol putih kecil",
-      "active": true,
-      "sort_order": 12940,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "3e4a4d42-f35c-4ca9-8edd-f3db85736082",
-      "name": "Air Mineral 220 ml",
-      "category": "Minuman",
-      "description": "Botol",
-      "price": 2000,
-      "image_url": "img/amb-220.webp",
-      "search_terms": "air mineral 220 ml botol putih gelas",
-      "active": true,
-      "sort_order": 12950,
-      "updated_at": "2026-10-13T13:03:04.224206+00:00"
-    },
-    {
-      "id": "feb6dfc2-5405-44b0-af52-491642e56d6f",
-      "name": "Sambal Geprek",
-      "category": "Paket Geprek Kosek",
-      "description": "Sambal tambahan",
-      "price": 4000,
-      "image_url": "img/sambal-kosek.webp",
-      "search_terms": "sambal geprek kosek pedas tambahan",
-      "active": true,
-      "sort_order": 10690,
+      "sort_order": 6,
       "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
@@ -1276,7 +940,79 @@
       "image_url": "img/sambal-matah.webp",
       "search_terms": "sambal matah pedas tambahan",
       "active": true,
-      "sort_order": 10760,
+      "sort_order": 7,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
+    },
+    {
+      "id": "280de4d1-c2c5-48de-8370-76de12fc493b",
+      "name": "Geprek Sambal Terasi 1",
+      "category": "Paket Geprek Terasi",
+      "description": "Sayap terasi + nasi + es teh",
+      "price": 19000,
+      "image_url": "img/terasi1.webp",
+      "search_terms": "paket geprek terasi 1 sayap pedas",
+      "active": true,
+      "sort_order": 1,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
+    },
+    {
+      "id": "b9b170b7-d5b9-40a1-9691-6e88f4740b8c",
+      "name": "Geprek Sambal Terasi 2",
+      "category": "Paket Geprek Terasi",
+      "description": "Paha bawah terasi + nasi + es teh",
+      "price": 20000,
+      "image_url": "img/terasi2.webp",
+      "search_terms": "paket geprek terasi 2 paha bawah pedas",
+      "active": true,
+      "sort_order": 2,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
+    },
+    {
+      "id": "8101a903-87b2-4db0-881f-672fc3880ec6",
+      "name": "Geprek Sambal Terasi 3",
+      "category": "Paket Geprek Terasi",
+      "description": "Dada/paha atas terasi + nasi + es teh",
+      "price": 23000,
+      "image_url": "img/terasi3.webp",
+      "search_terms": "paket geprek terasi 3 dada paha atas pedas",
+      "active": true,
+      "sort_order": 3,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
+    },
+    {
+      "id": "cacd4c31-578e-4158-9913-ad6437523cca",
+      "name": "Sayap Geprek Terasi",
+      "category": "Paket Geprek Terasi",
+      "description": "Sayap Geprek Dengan Sambal Terasi",
+      "price": 12000,
+      "image_url": "img/sayap-terasi.webp",
+      "search_terms": "Sayap Geprek sambal Terasi",
+      "active": true,
+      "sort_order": 4,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
+    },
+    {
+      "id": "187b0d64-aacf-4662-b9b2-1dc5e682cd7b",
+      "name": "Paha Bawah Geprek Terasi",
+      "category": "Paket Geprek Terasi",
+      "description": "Paha Bawah Geprek dengan Sambal Terasi",
+      "price": 13000,
+      "image_url": "img/paha-bawah-terasi.webp",
+      "search_terms": "Paha Bawah Geprek Terasi",
+      "active": true,
+      "sort_order": 5,
+      "updated_at": "2026-12-01T13:02:18.044896+00:00"
+    },
+    {
+      "id": "51932cab-853c-487e-a905-0c540e4e0f49",
+      "name": "Dada/Paha Atas Geprek Terasi",
+      "category": "Paket Geprek Terasi",
+      "description": "Dada/Paha Atas Geprek Dengan Sambal Terasi",
+      "price": 16000,
+      "image_url": "img/dada-terasi.webp",
+      "search_terms": "Dada/Paha Atas Geprek Terasi",
+      "active": true,
+      "sort_order": 6,
       "updated_at": "2026-12-01T13:02:18.044896+00:00"
     },
     {
@@ -1288,8 +1024,188 @@
       "image_url": "img/sambal-terasi.webp",
       "search_terms": "sambal terasi pedas tambahan",
       "active": true,
-      "sort_order": 10830,
+      "sort_order": 7,
       "updated_at": "2026-12-01T13:02:18.044896+00:00"
+    },
+    {
+      "id": "05bd9bec-a0ed-432d-b87d-8b3bd9dfc5cf",
+      "name": "Hot Cheesy 1",
+      "category": "Paket Hot Cheesy",
+      "description": "Hot cheesy sayap + nasi + es teh",
+      "price": 19000,
+      "image_url": "img/hc1.webp",
+      "search_terms": "paket hot cheesy keju 1 sayap",
+      "active": true,
+      "sort_order": 1,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "4d2a976b-ee52-4848-8ef6-2c1e089dae12",
+      "name": "Hot Cheesy 2",
+      "category": "Paket Hot Cheesy",
+      "description": "Hot cheesy paha bawah + nasi + es teh",
+      "price": 20000,
+      "image_url": "img/hc2.webp",
+      "search_terms": "paket hot cheesy keju 2 paha bawah",
+      "active": true,
+      "sort_order": 2,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "faf06f61-9fb4-44dc-b86e-060152b0e99e",
+      "name": "Hot Cheesy 3",
+      "category": "Paket Hot Cheesy",
+      "description": "Hot cheesy dada/paha atas + nasi + es teh",
+      "price": 23000,
+      "image_url": "img/hc3.webp",
+      "search_terms": "paket hot cheesy keju 3 dada paha atas",
+      "active": true,
+      "sort_order": 3,
+      "updated_at": "2026-12-01T12:51:56.283988+00:00"
+    },
+    {
+      "id": "8619d14e-bb60-4ea5-a9c5-4e28e92ae61a",
+      "name": "Hot Cheesy Sayap",
+      "category": "Paket Hot Cheesy",
+      "description": "Ayam sayap saus hot cheesy (satuan)",
+      "price": 12000,
+      "image_url": "img/sayap-hc.webp",
+      "search_terms": "hot cheesy keju sayap satuan",
+      "active": true,
+      "sort_order": 4,
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
+    },
+    {
+      "id": "f7e36870-f4ff-4720-bc4c-bd5bdfab9acd",
+      "name": "Hot Cheesy Paha Bawah",
+      "category": "Paket Hot Cheesy",
+      "description": "Ayam paha bawah saus hot cheesy (satuan)",
+      "price": 13000,
+      "image_url": "img/paha-bawah-hc.webp",
+      "search_terms": "hot cheesy keju paha bawah satuan",
+      "active": true,
+      "sort_order": 5,
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
+    },
+    {
+      "id": "59241103-88c3-48d6-a9c2-7af9d0e3abb1",
+      "name": "Hot Cheesy Dada/Paha Atas",
+      "category": "Paket Hot Cheesy",
+      "description": "Ayam dada/paha atas saus hot cheesy (satuan)",
+      "price": 15000,
+      "image_url": "img/dada-hc.webp",
+      "search_terms": "hot cheesy keju dada paha atas satuan",
+      "active": true,
+      "sort_order": 6,
+      "updated_at": "2026-12-02T00:05:48.121758+00:00"
+    },
+    {
+      "id": "169d9835-9f21-4ca0-ace5-e2b449322518",
+      "name": "Saus Hot Cheesy",
+      "category": "Paket Hot Cheesy",
+      "description": "Saus tambahan",
+      "price": 4000,
+      "image_url": "img/sambal-hc.webp",
+      "search_terms": "saus hot cheesy keju tambahan",
+      "active": true,
+      "sort_order": 7,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "1a69f765-675f-4e1c-b194-3e3e1e44f6ce",
+      "name": "Thai Green Tea",
+      "category": "Minuman",
+      "description": "Minuman spesial",
+      "price": 9000,
+      "image_url": "img/green-tea.webp",
+      "search_terms": "thai green tea minuman spesial",
+      "active": true,
+      "sort_order": 1,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "f2537ea9-a207-42c9-ab2d-83c2a1a101d0",
+      "name": "Red Velvet",
+      "category": "Minuman",
+      "description": "Minuman spesial",
+      "price": 9000,
+      "image_url": "img/red-velvet.webp",
+      "search_terms": "red velvet minuman spesial",
+      "active": true,
+      "sort_order": 2,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "18a6cf29-f807-440b-ab24-9d192d6fe43f",
+      "name": "Milky Mango",
+      "category": "Minuman",
+      "description": "Minuman spesial",
+      "price": 9000,
+      "image_url": "img/milky-manggo.webp",
+      "search_terms": "milky mango minuman spesial mangga",
+      "active": true,
+      "sort_order": 3,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "0235601f-5c95-43a0-9742-e1164601737e",
+      "name": "Milkshake Float",
+      "category": "Minuman",
+      "description": "Varian strawberry / coklat",
+      "price": 9000,
+      "image_url": "img/milkshake-coklat.webp",
+      "search_terms": "milkshake float strawberry coklat",
+      "active": true,
+      "sort_order": 4,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "b394956d-72e5-42f6-bc51-27a006b51181",
+      "name": "Variant Juices",
+      "category": "Minuman",
+      "description": "Jus aneka varian",
+      "price": 9000,
+      "image_url": "img/jus-mangga.webp",
+      "search_terms": "variant juices jus aneka buah",
+      "active": true,
+      "sort_order": 5,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "250cd893-7ed7-4704-b2d9-ed095141fbc8",
+      "name": "Juice Durian",
+      "category": "Minuman",
+      "description": "Jus durian",
+      "price": 12000,
+      "image_url": "img/jus-durian.webp",
+      "search_terms": "juice durian jus",
+      "active": true,
+      "sort_order": 6,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "5f7c3ae7-89d9-4c32-aa62-0053830b6454",
+      "name": "Juice Durian Float",
+      "category": "Minuman",
+      "description": "Jus durian dengan float",
+      "price": 13000,
+      "image_url": "img/jus-durian-float.webp",
+      "search_terms": "juice durian float jus",
+      "active": true,
+      "sort_order": 7,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "93c2d0c5-b187-49cd-af68-ab1bf202fe51",
+      "name": "Teh Botol",
+      "category": "Minuman",
+      "description": "Minuman botol",
+      "price": 5000,
+      "image_url": "img/teh-botol.webp",
+      "search_terms": "teh botol minuman botol",
+      "active": true,
+      "sort_order": 8,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
       "id": "38ba315d-f0b3-44a8-8bae-47c9428d9ffa",
@@ -1300,32 +1216,116 @@
       "image_url": "img/tebs.webp",
       "search_terms": "tebs minuman botol soda teh",
       "active": true,
-      "sort_order": 12870,
+      "sort_order": 9,
       "updated_at": "2026-12-01T13:10:37.557628+00:00"
     },
     {
-      "id": "3d7d623b-40b5-48d1-abbd-6f70718f33fb",
-      "name": "Nasi Daun Jeruk",
-      "category": "Menu Baru",
-      "description": "Nasi Daun Jeruk",
-      "price": 6500,
-      "image_url": "",
-      "search_terms": "Nasi Daun jeruk",
+      "id": "d6b2994c-c5b7-44b3-9ce3-ef3ec3bb263b",
+      "name": "Fruit Tea",
+      "category": "Minuman",
+      "description": "Minuman botol",
+      "price": 5000,
+      "image_url": "img/fruit-tea.webp",
+      "search_terms": "fruit tea minuman botol",
       "active": true,
-      "sort_order": 100,
-      "updated_at": "2026-12-03T08:45:38.517082+00:00"
+      "sort_order": 10,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
     },
     {
-      "id": "5bfc8502-0bfd-499e-8bd7-11bb81435ec8",
-      "name": "Es Teh Jumbo",
-      "category": "Menu Baru",
-      "description": "Es Teh Jumbo",
-      "price": 5000,
-      "image_url": "",
-      "search_terms": "Es Teh Jumbo",
+      "id": "173d6218-7439-44a5-ab8d-d24667bcd0d7",
+      "name": "S-Tee",
+      "category": "Minuman",
+      "description": "Minuman botol",
+      "price": 3000,
+      "image_url": "img/stee.webp",
+      "search_terms": "s-tee minuman botol teh",
       "active": true,
-      "sort_order": 2,
-      "updated_at": "2026-12-02T04:18:30.443Z"
+      "sort_order": 11,
+      "updated_at": "2026-12-01T13:12:29.063192+00:00"
+    },
+    {
+      "id": "ec05542e-f2e8-400d-bd60-865f3c9a8b77",
+      "name": "Es Teh",
+      "category": "Minuman",
+      "description": "Jumbo tambah Rp1.000",
+      "price": 4000,
+      "image_url": "img/es-teh.webp",
+      "search_terms": "es teh manis minuman jumbo",
+      "active": true,
+      "sort_order": 12,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "8820f6e1-1645-4ed6-8694-63ba94cf9b3a",
+      "name": "Ice Cream",
+      "category": "Minuman",
+      "description": "Per porsi",
+      "price": 3000,
+      "image_url": "img/ice-cream-coklat.webp",
+      "search_terms": "ice cream es krim porsi",
+      "active": true,
+      "sort_order": 13,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "356fcf77-04ca-4fb6-8576-1af52a77adfd",
+      "name": "Milo",
+      "category": "Minuman",
+      "description": "Minuman cokelat",
+      "price": 7000,
+      "image_url": "img/milo.webp",
+      "search_terms": "milo minuman cokelat",
+      "active": true,
+      "sort_order": 14,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "72be01e5-d92e-478c-995e-78f6b1adc0e7",
+      "name": "Nestea Lemon Tea",
+      "category": "Minuman",
+      "description": "Minuman teh",
+      "price": 6000,
+      "image_url": "img/lemontea.webp",
+      "search_terms": "nestea lemon tea minuman teh",
+      "active": true,
+      "sort_order": 15,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "48ed27e4-caf0-4c5b-8939-5e961ea0c1d9",
+      "name": "Air Mineral 600 ml",
+      "category": "Minuman",
+      "description": "Botol",
+      "price": 4000,
+      "image_url": "img/amb-600.webp",
+      "search_terms": "air mineral 600 ml botol putih",
+      "active": true,
+      "sort_order": 16,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "9f49746d-ae38-4dd7-ac19-fe677571a8de",
+      "name": "Air Mineral 330 ml",
+      "category": "Minuman",
+      "description": "Botol",
+      "price": 3000,
+      "image_url": "img/amb-330.webp",
+      "search_terms": "air mineral 330 ml botol putih kecil",
+      "active": true,
+      "sort_order": 17,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
+    },
+    {
+      "id": "3e4a4d42-f35c-4ca9-8edd-f3db85736082",
+      "name": "Air Mineral 220 ml",
+      "category": "Minuman",
+      "description": "Botol",
+      "price": 2000,
+      "image_url": "img/amb-220.webp",
+      "search_terms": "air mineral 220 ml botol putih gelas",
+      "active": true,
+      "sort_order": 18,
+      "updated_at": "2026-10-13T13:03:04.224206+00:00"
     }
   ]
 }

@@ -372,8 +372,7 @@
                     <div class="page-heading">
                         <div>
                             <h2 id="headingProduk">Produk</h2>
-                            <p>Ubah harga atau urutan langsung di tabel, atau klik <strong>Edit</strong> untuk mengubah
-                                detail lengkap.</p>
+                            <p>Ubah harga atau geser urutan (<strong>1, 2, 3... per kategori</strong>) langsung di tabel, atau klik <strong>Edit</strong> untuk detail lengkap.</p>
                         </div>
                         <div class="page-heading-actions">
                             <button id="addProductBtn" class="btn btn-primary" type="button">+ Tambah Produk</button>
@@ -434,7 +433,7 @@
                                         <th>Menu</th>
                                         <th>Kategori</th>
                                         <th>Harga (Rp)</th>
-                                        <th>Urutan</th>
+                                        <th>Urutan di Kategori</th>
                                         <th>Status</th>
                                         <th>Aksi</th>
                                     </tr>
@@ -612,8 +611,9 @@
                         <input id="itemPrice" type="number" min="0" step="500" placeholder="15000" required>
                     </div>
                     <div class="field">
-                        <label for="itemSortOrder">Urutan tampil</label>
-                        <input id="itemSortOrder" type="number" min="0" step="1" value="100">
+                        <label for="itemSortOrder">Urutan di kategori</label>
+                        <input id="itemSortOrder" type="number" min="1" step="1" value="1">
+                        <small>Posisi 1, 2, 3... khusus di dalam kategori ini.</small>
                     </div>
                     <div class="field form-span">
                         <label for="itemDescription">Deskripsi</label>

@@ -158,7 +158,7 @@ function normalizeMenuItem(item) {
         price: Number(item.price) || 0,
         image_url: safeImageUrl(item.image_url || ''),
         search_terms: String(item.search_terms || '').trim(),
-        sort_order: Number(item.sort_order) || 100
+        sort_order: Number.isFinite(Number(item.sort_order)) ? Number(item.sort_order) : 999
     };
 }
 
@@ -257,25 +257,20 @@ function renderCategories() {
     }
 }
 
-function sortItemsForDisplay(items, category) {
-    const sorted = [...items].sort((a, b) => {
+function sortItemsForDisplay(items) {
+    const categoryRanks = new Map(categoryOrder.map((cat, idx) => [cat, idx]));
+    return [...items].sort((a, b) => {
+        if (a.category !== b.category) {
+            const rankA = categoryRanks.get(a.category);
+            const rankB = categoryRanks.get(b.category);
+            if (rankA !== undefined && rankB !== undefined) return rankA - rankB;
+            if (rankA !== undefined) return -1;
+            if (rankB !== undefined) return 1;
+            return a.category.localeCompare(b.category, 'id', { sensitivity: 'base' });
+        }
         if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
         return a.name.localeCompare(b.name, 'id', { sensitivity: 'base' });
     });
-
-    if (['Paket Geprek', 'Chicken Produk'].includes(category)) {
-        const itemRank = item => {
-            const name = (item.name || '').toLocaleLowerCase('id-ID');
-            const packageNumber = name.match(/\b(?:paket|geprek)\s*(?:no\.?\s*)?([1-3])\b/);
-            if (packageNumber) return Number(packageNumber[1]) - 1;
-            if (/\bsayap\b/.test(name)) return 3;
-            if (/\bpaha\s*bawah\b/.test(name)) return 4;
-            if (/\bdada\b|\bpaha\s*atas\b/.test(name)) return 5;
-            return 6;
-        };
-        sorted.sort((first, second) => itemRank(first) - itemRank(second));
-    }
-    return sorted;
 }
 
 function renderMenu() {
@@ -289,7 +284,7 @@ function renderMenu() {
         return searchText.includes(query);
     });
 
-    filtered = sortItemsForDisplay(filtered, isSearching ? '' : activeCategory);
+    filtered = sortItemsForDisplay(filtered);
 
     document.getElementById('resultCount').textContent = isSearching
         ? `${filtered.length} menu ditemukan di semua kategori`

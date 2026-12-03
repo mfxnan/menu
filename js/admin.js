@@ -534,10 +534,60 @@
         if (categories.includes(current)) select.value = current;
     }
 
+    function getCategoryItemsSorted(category) {
+        return state.menus
+            .filter(m => m.category === category)
+            .sort((a, b) => {
+                if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+                return a.name.localeCompare(b.name, 'id', { sensitivity: 'base' });
+            });
+    }
+
+    function normalizeCategorySortOrder(category) {
+        const items = getCategoryItemsSorted(category);
+        items.forEach((item, idx) => {
+            item.sort_order = idx + 1;
+        });
+        return items;
+    }
+
+    function getNextSortOrder(category) {
+        if (!category) return 1;
+        return state.menus.filter(m => m.category === category).length + 1;
+    }
+
+    function placeItemAtCategoryPosition(item, targetPosition) {
+        const siblings = getCategoryItemsSorted(item.category).filter(m => m.id !== item.id);
+        const clampedIndex = Math.max(0, Math.min(siblings.length, Math.round(targetPosition) - 1));
+        siblings.splice(clampedIndex, 0, item);
+        siblings.forEach((entry, idx) => {
+            entry.sort_order = idx + 1;
+        });
+        return clampedIndex + 1;
+    }
+
+    function moveItemInCategory(item, delta) {
+        const siblings = normalizeCategorySortOrder(item.category);
+        const idx = siblings.findIndex(m => m.id === item.id);
+        const target = idx + delta;
+        if (idx < 0 || target < 0 || target >= siblings.length) return;
+        const [moved] = siblings.splice(idx, 1);
+        siblings.splice(target, 0, moved);
+        const now = new Date().toISOString();
+        siblings.forEach((entry, i) => {
+            entry.sort_order = i + 1;
+        });
+        item.updated_at = now;
+        persistDraft(true);
+        renderProducts();
+        showNotice('success', `"${item.name}" dipindahkan ke urutan #${target + 1} di kategori ${item.category}.`);
+    }
+
     function getFilteredProducts() {
         const q = $('filterSearch').value.toLocaleLowerCase('id-ID').trim();
         const catFilter = $('categoryFilter').value;
         const statusFilter = $('statusFilter').value;
+        const categoryRanks = new Map(state.category_order.map((cat, idx) => [cat, idx]));
 
         return state.menus
             .filter(item => {
@@ -549,6 +599,14 @@
                 return text.includes(q);
             })
             .sort((a, b) => {
+                if (a.category !== b.category) {
+                    const rankA = categoryRanks.get(a.category);
+                    const rankB = categoryRanks.get(b.category);
+                    if (rankA !== undefined && rankB !== undefined) return rankA - rankB;
+                    if (rankA !== undefined) return -1;
+                    if (rankB !== undefined) return 1;
+                    return a.category.localeCompare(b.category, 'id', { sensitivity: 'base' });
+                }
                 if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
                 return a.name.localeCompare(b.name, 'id', { sensitivity: 'base' });
             });
@@ -599,6 +657,15 @@
             tbody.append(tr);
             return;
         }
+
+        // Precompute per-category position maps so ↑/↓ buttons know first/last item in each category
+        const catPositionMap = new Map();
+        getAllCategories().forEach(cat => {
+            const siblings = getCategoryItemsSorted(cat);
+            siblings.forEach((entry, idx) => {
+                catPositionMap.set(entry.id, { pos: idx + 1, total: siblings.length });
+            });
+        });
 
         filtered.forEach(item => {
             const tr = document.createElement('tr');
@@ -679,31 +746,51 @@
             });
             tdPrice.append(priceInput);
 
-            // Inline sort_order
+            // Per-category sort_order controls ([ ↑ ] [ 1 ] [ ↓ ])
             const tdOrder = document.createElement('td');
+            const posInfo = catPositionMap.get(item.id) || { pos: 1, total: 1 };
+            const orderWrap = document.createElement('div');
+            orderWrap.className = 'order-control';
+
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'icon-btn';
+            upBtn.textContent = '↑';
+            upBtn.disabled = posInfo.pos <= 1;
+            upBtn.setAttribute('aria-label', `Naikkan urutan ${item.name} di kategori ${item.category}`);
+            upBtn.addEventListener('click', () => moveItemInCategory(item, -1));
+
             const orderInput = document.createElement('input');
             orderInput.type = 'number';
-            orderInput.min = '0';
-            orderInput.step = '10';
+            orderInput.min = '1';
+            orderInput.max = String(posInfo.total);
+            orderInput.step = '1';
             orderInput.className = 'inline-order';
-            orderInput.value = String(item.sort_order ?? 100);
-            orderInput.setAttribute('aria-label', `Urutan ${item.name}`);
+            orderInput.value = String(posInfo.pos);
+            orderInput.setAttribute('aria-label', `Urutan ${item.name} di kategori ${item.category}`);
             orderInput.addEventListener('change', () => {
-                const nextOrder = Number(orderInput.value);
-                if (orderInput.value === '' || !Number.isFinite(nextOrder) || nextOrder < 0) {
-                    orderInput.value = String(item.sort_order ?? 100);
+                const nextPos = Number(orderInput.value);
+                if (orderInput.value === '' || !Number.isFinite(nextPos) || nextPos < 1) {
+                    orderInput.value = String(posInfo.pos);
                     return;
                 }
-                const rounded = Math.round(nextOrder);
-                if (rounded !== item.sort_order) {
-                    item.sort_order = rounded;
-                    item.updated_at = new Date().toISOString();
-                    persistDraft(true);
-                    renderProducts();
-                    showNotice('success', `Urutan "${item.name}" diubah ke ${rounded} di draft.`);
-                }
+                const finalPos = placeItemAtCategoryPosition(item, nextPos);
+                item.updated_at = new Date().toISOString();
+                persistDraft(true);
+                renderProducts();
+                showNotice('success', `Urutan "${item.name}" diubah ke #${finalPos} di kategori ${item.category}.`);
             });
-            tdOrder.append(orderInput);
+
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'icon-btn';
+            downBtn.textContent = '↓';
+            downBtn.disabled = posInfo.pos >= posInfo.total;
+            downBtn.setAttribute('aria-label', `Turunkan urutan ${item.name} di kategori ${item.category}`);
+            downBtn.addEventListener('click', () => moveItemInCategory(item, 1));
+
+            orderWrap.append(upBtn, orderInput, downBtn);
+            tdOrder.append(orderWrap);
 
             // Status
             const tdStatus = document.createElement('td');
@@ -742,7 +829,9 @@
             delBtn.textContent = 'Hapus';
             delBtn.addEventListener('click', () => {
                 if (!confirm(`Hapus permanen "${item.name}" dari daftar menu?`)) return;
+                const oldCat = item.category;
                 state.menus = state.menus.filter(m => m.id !== item.id);
+                normalizeCategorySortOrder(oldCat);
                 selectedIds.delete(item.id);
                 persistDraft(true);
                 refreshCategoryControls();
@@ -768,7 +857,9 @@
         const now = new Date().toISOString();
         const idSet = new Set(ids);
         if (action === 'delete') {
+            const affectedCats = new Set(state.menus.filter(m => idSet.has(m.id)).map(m => m.category));
             state.menus = state.menus.filter(m => !idSet.has(m.id));
+            affectedCats.forEach(cat => normalizeCategorySortOrder(cat));
         } else {
             const nextActive = action === 'activate';
             state.menus.forEach(m => {
@@ -790,6 +881,8 @@
     /* ===========================
        PRODUCT MODAL
        =========================== */
+    let sortOrderManuallyEdited = false;
+
     function updateImagePreview() {
         const box = $('imagePreviewBox');
         box.replaceChildren();
@@ -815,26 +908,30 @@
     }
 
     function openProductModal(item = null) {
+        sortOrderManuallyEdited = false;
         if (item) {
+            const siblings = getCategoryItemsSorted(item.category);
+            const currentPos = Math.max(1, siblings.findIndex(m => m.id === item.id) + 1);
             $('productModalTitle').textContent = 'Edit Produk';
             $('saveProductBtn').textContent = 'Simpan Perubahan';
             $('itemId').value = item.id;
             $('itemName').value = item.name;
             $('itemCategory').value = item.category;
             $('itemPrice').value = String(item.price);
-            $('itemSortOrder').value = String(item.sort_order ?? 100);
+            $('itemSortOrder').value = String(currentPos);
             $('itemDescription').value = item.description || '';
             $('itemImageUrl').value = item.image_url || '';
             $('itemSearchTerms').value = item.search_terms || '';
             $('itemActive').checked = Boolean(item.active);
         } else {
+            const defaultCat = $('categoryFilter').value || '';
             $('productModalTitle').textContent = 'Tambah Produk Baru';
             $('saveProductBtn').textContent = 'Tambah ke Draft';
             $('itemId').value = '';
             $('itemName').value = '';
-            $('itemCategory').value = $('categoryFilter').value || '';
+            $('itemCategory').value = defaultCat;
             $('itemPrice').value = '';
-            $('itemSortOrder').value = '100';
+            $('itemSortOrder').value = String(getNextSortOrder(defaultCat));
             $('itemDescription').value = '';
             $('itemImageUrl').value = '';
             $('itemSearchTerms').value = '';
@@ -854,7 +951,7 @@
         const name = $('itemName').value.trim();
         const category = $('itemCategory').value.trim() || 'Lainnya';
         const price = Number($('itemPrice').value);
-        const sortOrder = Number($('itemSortOrder').value);
+        const requestedOrder = Number($('itemSortOrder').value);
         const imageUrl = $('itemImageUrl').value.trim();
 
         if (!name || $('itemPrice').value === '' || !Number.isSafeInteger(price) || price < 0) {
@@ -868,6 +965,12 @@
 
         const id = $('itemId').value;
         const now = new Date().toISOString();
+        const existingIndex = id ? state.menus.findIndex(m => m.id === id) : -1;
+        const oldCategory = existingIndex >= 0 ? state.menus[existingIndex].category : null;
+        const targetPos = Number.isFinite(requestedOrder) && requestedOrder >= 1
+            ? Math.round(requestedOrder)
+            : getNextSortOrder(category);
+
         const payload = {
             id: id || generateId(),
             name,
@@ -877,7 +980,7 @@
             image_url: imageUrl,
             search_terms: $('itemSearchTerms').value.trim(),
             active: $('itemActive').checked,
-            sort_order: Number.isFinite(sortOrder) ? Math.max(0, Math.round(sortOrder)) : 100,
+            sort_order: targetPos,
             updated_at: now
         };
 
@@ -885,14 +988,23 @@
             state.category_order.push(category);
         }
 
-        const existingIndex = id ? state.menus.findIndex(m => m.id === id) : -1;
         if (existingIndex >= 0) {
             state.menus[existingIndex] = payload;
-            showNotice('success', `Perubahan "${payload.name}" (${fmt(payload.price)}) disimpan ke draft.`);
         } else {
             state.menus.push(payload);
-            showNotice('success', `Produk baru "${payload.name}" (${fmt(payload.price)}) ditambahkan ke draft.`);
         }
+
+        const finalPos = placeItemAtCategoryPosition(payload, targetPos);
+        if (oldCategory && oldCategory !== category) {
+            normalizeCategorySortOrder(oldCategory);
+        }
+
+        showNotice(
+            'success',
+            existingIndex >= 0
+                ? `Perubahan "${payload.name}" (${fmt(payload.price)}, urutan #${finalPos} di ${category}) disimpan ke draft.`
+                : `Produk baru "${payload.name}" (${fmt(payload.price)}, urutan #${finalPos} di ${category}) ditambahkan ke draft.`
+        );
 
         persistDraft(true);
         refreshCategoryControls();
@@ -1316,6 +1428,14 @@
     // Product modal
     $('productForm').addEventListener('submit', handleProductSubmit);
     $('itemImageUrl').addEventListener('input', updateImagePreview);
+    $('itemSortOrder').addEventListener('input', () => {
+        sortOrderManuallyEdited = true;
+    });
+    $('itemCategory').addEventListener('input', () => {
+        if (!$('itemId').value && !sortOrderManuallyEdited) {
+            $('itemSortOrder').value = String(getNextSortOrder($('itemCategory').value.trim()));
+        }
+    });
     $('closeProductModalBtn').addEventListener('click', closeProductModal);
     $('cancelProductModalBtn').addEventListener('click', closeProductModal);
     $('productModal').addEventListener('click', event => {
