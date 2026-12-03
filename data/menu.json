@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T13:42:01.098Z",
+  "updated_at": "2026-12-03T13:49:01.520Z",
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
@@ -71,13 +71,13 @@
       "id": "48ce894c-ff9d-4265-9676-4f0490c7aa4b",
       "name": "Bundling Favorite",
       "category": "Paket Promo",
-      "description": "Paha bawah + nasi + milkshake",
+      "description": "Paha bawah + nasi + milkshake (+Rp1.000 untuk Take Away)",
       "price": 15000,
       "image_url": "img/bundling-favorite.webp",
       "search_terms": "bundling favorite favorit promo paha bawah ayam nasi milkshake paket hemat",
       "active": true,
       "sort_order": 2,
-      "updated_at": "2026-12-03T13:42:01.098Z"
+      "updated_at": "2026-12-03T13:48:56.998Z"
     },
     {
       "id": "0f9bf0c9-18e2-4597-8b25-c696ec0ee8ab",
