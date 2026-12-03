@@ -253,6 +253,7 @@ function renderCategories() {
         });
         categoryCarousel.mount();
         requestAnimationFrame(() => categoryCarousel?.refresh());
+        document.fonts?.ready?.then(() => categoryCarousel?.refresh());
     }
 }
 
@@ -478,6 +479,7 @@ backToTopBtn?.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 window.addEventListener('scroll', updateScrollUI, { passive: true });
+window.addEventListener('load', () => categoryCarousel?.refresh());
 
 loadMenu();
 updateScrollUI();

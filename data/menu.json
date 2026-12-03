@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T05:03:43.487Z",
+  "updated_at": "2026-12-03T08:45:38.517082+00:00",
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
@@ -1309,11 +1309,11 @@
       "category": "Menu Baru",
       "description": "Nasi Daun Jeruk",
       "price": 6500,
-      "image_url": "img/nasi-daun-jeruk.webp",
+      "image_url": "",
       "search_terms": "Nasi Daun jeruk",
       "active": true,
       "sort_order": 100,
-      "updated_at": "2026-12-02T04:17:30.688Z"
+      "updated_at": "2026-12-03T08:45:38.517082+00:00"
     },
     {
       "id": "5bfc8502-0bfd-499e-8bd7-11bb81435ec8",

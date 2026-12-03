@@ -76,6 +76,12 @@
         return btoa(binary);
     }
 
+    function decodeUtf8Base64(base64) {
+        const binary = atob(String(base64 || '').replace(/\s+/g, ''));
+        const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+    }
+
     function safePreviewUrl(url) {
         if (!url) return '';
         try {
@@ -187,7 +193,7 @@
             localStorage.removeItem(AUTH_STORAGE_KEY);
             sessionStorage.removeItem(AUTH_STORAGE_KEY);
             if (!session) return;
-            const target = session.remember !== false ? localStorage : sessionStorage;
+            const target = session.remember === true ? localStorage : sessionStorage;
             target.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
         } catch {
             // Ignore private mode storage errors
@@ -1097,6 +1103,26 @@
     /* ===========================
        DATA LOADING & IMPORT
        =========================== */
+    async function fetchJsonFromGithub(session) {
+        if (!session?.token || !session?.owner || !session?.repo || !session?.branch || !session?.path) {
+            return null;
+        }
+        const encodedPath = session.path.split('/').map(encodeURIComponent).join('/');
+        const endpoint = `https://api.github.com/repos/${encodeURIComponent(session.owner)}/${encodeURIComponent(session.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(session.branch)}`;
+        const res = await fetch(endpoint, { headers: ghHeaders(session.token), cache: 'no-store' });
+        if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+        const fileData = await res.json();
+        if (fileData?.content && fileData?.encoding === 'base64') {
+            return JSON.parse(decodeUtf8Base64(fileData.content));
+        }
+        if (fileData?.download_url) {
+            const rawRes = await fetch(fileData.download_url, { cache: 'no-store' });
+            if (!rawRes.ok) throw new Error(`GitHub raw HTTP ${rawRes.status}`);
+            return rawRes.json();
+        }
+        throw new Error('Format isi file dari GitHub tidak dikenali.');
+    }
+
     async function loadFromSite(force = false) {
         if (!force) {
             try {
@@ -1110,6 +1136,23 @@
                 }
             } catch {
                 // Ignore corrupted draft
+            }
+        }
+
+        if (authSession?.token) {
+            try {
+                const ghData = await fetchJsonFromGithub(authSession);
+                if (ghData) {
+                    state = normalizeDataset(ghData);
+                    clearStoredDraft();
+                    renderAll();
+                    if (force) {
+                        showNotice('success', `Data terbaru dimuat langsung dari GitHub ${authSession.owner}/${authSession.repo} (${state.menus.length} produk).`);
+                    }
+                    return;
+                }
+            } catch {
+                // Fall back to static DATA_URL below
             }
         }
 
@@ -1161,16 +1204,20 @@
     /* ===========================
        AUTH ENTRY / LOGOUT FLOWS
        =========================== */
-    function enterWorkspace(session) {
+    async function enterWorkspace(session) {
         saveStoredAuth(session);
         $('loginScreen').classList.add('hidden');
         $('adminShell').classList.remove('hidden');
         syncViewFromHash();
         renderAll();
+        await loadFromSite(false);
     }
 
-    function exitWorkspace() {
-        if (dirtyCount > 0 && !confirm(`Masih ada ${dirtyCount} perubahan draft belum terbit (draft tetap aman di browser ini). Yakin ingin keluar ke layar masuk?`)) {
+    function exitWorkspace(confirmPrompt = null) {
+        const message = confirmPrompt || (dirtyCount > 0
+            ? `Masih ada ${dirtyCount} perubahan draft belum terbit (draft tetap aman di browser ini). Yakin ingin keluar ke layar masuk?`
+            : null);
+        if (message && !confirm(message)) {
             return;
         }
         saveStoredAuth(null);
@@ -1203,8 +1250,10 @@
                 path: $('ghPathInput').value
             });
             verified.remember = $('ghRememberInput').checked;
-            enterWorkspace(verified);
-            showNotice('success', `Terhubung ke ${verified.owner}/${verified.repo} (${verified.branch}). Perubahan bisa langsung diterbitkan ke GitHub.`);
+            await enterWorkspace(verified);
+            if (dirtyCount === 0) {
+                showNotice('success', `Terhubung ke ${verified.owner}/${verified.repo} (${verified.branch}). Data terbaru langsung dimuat dari GitHub.`);
+            }
         } catch (error) {
             errEl.textContent = error.message || 'Gagal memverifikasi GitHub Token.';
             errEl.classList.remove('hidden');
@@ -1214,7 +1263,7 @@
         }
     });
 
-    $('logoutBtn').addEventListener('click', exitWorkspace);
+    $('logoutBtn').addEventListener('click', () => exitWorkspace());
     $('noticeCloseBtn').addEventListener('click', hideNotice);
     $('publishGithubBtn').addEventListener('click', publishToGithub);
     $('downloadJsonBtn').addEventListener('click', downloadJson);
@@ -1305,6 +1354,7 @@
         btn.disabled = true;
         btn.textContent = 'Memverifikasi...';
         try {
+            const prevTarget = authSession ? `${authSession.owner}/${authSession.repo}@${authSession.branch}:${authSession.path}` : '';
             const verified = await verifyGithubConnection({
                 token: $('setGhToken').value,
                 owner: $('setGhOwner').value,
@@ -1312,11 +1362,15 @@
                 branch: $('setGhBranch').value,
                 path: $('setGhPath').value
             });
-            verified.remember = authSession?.remember !== false;
+            const nextTarget = `${verified.owner}/${verified.repo}@${verified.branch}:${verified.path}`;
+            verified.remember = authSession?.remember === true;
             saveStoredAuth(verified);
             $('setGhToken').value = '';
             renderChrome();
             renderSummary();
+            if (nextTarget !== prevTarget && dirtyCount === 0) {
+                await loadFromSite(true);
+            }
             showNotice('success', `Token berhasil diperbarui (${verified.owner}/${verified.repo} · ${verified.branch}).`);
         } catch (error) {
             showNotice('error', error.message || 'Gagal memverifikasi token GitHub.');
@@ -1327,8 +1381,10 @@
     });
 
     $('disconnectGithubBtn').addEventListener('click', () => {
-        if (!confirm('Hapus token GitHub dari browser ini dan keluar ke halaman login?')) return;
-        exitWorkspace();
+        const promptText = dirtyCount > 0
+            ? `Hapus token GitHub dari browser ini dan keluar? (${dirtyCount} perubahan draft belum terbit tetap aman tersimpan di browser ini.)`
+            : 'Hapus token GitHub dari browser ini dan keluar ke halaman login?';
+        exitWorkspace(promptText);
     });
 
     window.addEventListener('beforeunload', event => {
@@ -1342,7 +1398,6 @@
        BOOTSTRAP
        =========================== */
     (async () => {
-        await loadFromSite(false);
         $('ghOwnerInput').value = DEFAULT_GH.owner;
         $('ghRepoInput').value = DEFAULT_GH.repo;
         $('ghBranchInput').value = DEFAULT_GH.branch;
@@ -1352,8 +1407,8 @@
         if (savedAuth) {
             try {
                 const verified = await verifyGithubConnection(savedAuth);
-                verified.remember = savedAuth.remember !== false;
-                enterWorkspace(verified);
+                verified.remember = savedAuth.remember === true;
+                await enterWorkspace(verified);
                 return;
             } catch (error) {
                 saveStoredAuth(null);
@@ -1362,6 +1417,7 @@
                 errEl.classList.remove('hidden');
             }
         }
+        await loadFromSite(false);
         renderChrome();
     })();
 })();
