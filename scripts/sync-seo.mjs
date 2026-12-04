@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const SITE_URL = 'https://menu.rocketchicken.workers.dev';
+const SITE_URL = 'https://menurocketchicken.web.id';
 
 function escapeHtml(value) {
     return String(value ?? '')
