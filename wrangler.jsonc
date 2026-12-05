@@ -1,0 +1,19 @@
+{
+  "name": "menu",
+  "main": "./worker.js",
+  "compatibility_date": "2025-11-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/*",
+      "!/img/*",
+      "!/css/*",
+      "!/js/*",
+      "!/data/*"
+    ]
+  }
+}
