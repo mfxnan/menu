@@ -106,7 +106,10 @@ function applyOutletInfo(outlet) {
     document.getElementById('outletBranch').textContent = branch;
     document.getElementById('footerOutlet').textContent = `${name} · ${branch}`;
 
-    const phone = String(outlet.whatsapp || '').replace(/\D/g, '');
+    const rawDigits = String(outlet.whatsapp || '').replace(/\D/g, '');
+    const phone = rawDigits.startsWith('0')
+        ? `62${rawDigits.slice(1)}`
+        : (rawDigits.startsWith('8') ? `62${rawDigits}` : rawDigits);
     outletPhone = phone;
     outletLabel = branch ? `${name} (${branch.split('-')[0].trim()})` : name;
     const waText = String(outlet.whatsapp_message || 'Halo Rocket Chicken KS Tubun, saya ingin bertanya tentang menu dan harga.').trim();
@@ -273,15 +276,25 @@ function sortItemsForDisplay(items) {
     });
 }
 
+function normalizeSearchText(value) {
+    return String(value || '')
+        .toLocaleLowerCase('id-ID')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+}
+
 function renderMenu() {
-    const query = searchInput.value.trim().toLocaleLowerCase('id-ID');
-    const isSearching = query.length > 0;
+    const query = normalizeSearchText(searchInput.value);
+    const tokens = query ? query.split(' ') : [];
+    const isSearching = tokens.length > 0;
     clearSearchBtn.classList.toggle('hidden', !isSearching);
 
     let filtered = menuItems.filter(item => {
         if (!isSearching) return item.category === activeCategory;
-        const searchText = `${item.name} ${item.description} ${item.category} ${item.search_terms}`.toLocaleLowerCase('id-ID');
-        return searchText.includes(query);
+        const searchText = normalizeSearchText(`${item.name} ${item.description} ${item.category} ${item.search_terms}`);
+        return tokens.every(token => searchText.includes(token));
     });
 
     filtered = sortItemsForDisplay(filtered);

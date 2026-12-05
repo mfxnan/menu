@@ -85,9 +85,11 @@ function applyOutletInfo(outlet) {
 
     if (outletMetaEl) {
         outletMetaEl.replaceChildren();
-        [address, hours ? `Buka ${hours}` : ''].filter(Boolean).forEach(text => {
-            outletMetaEl.append(makeEl('span', '', text));
-        });
+        if (address) outletMetaEl.append(makeEl('span', '', `📍 ${address}`));
+        if (hours) {
+            const label = /^buka\b/i.test(hours) ? hours : `Buka ${hours}`;
+            outletMetaEl.append(makeEl('span', '', `🕒 ${label}`));
+        }
     }
 
     const waPhone = normalizeWhatsApp(outlet.whatsapp);

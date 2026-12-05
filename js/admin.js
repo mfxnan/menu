@@ -391,11 +391,14 @@
     function downloadJson() {
         state.updated_at = new Date().toISOString();
         const blob = new Blob([JSON.stringify(state, null, 2) + '\n'], { type: 'application/json' });
+        const objectUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
+        a.href = objectUrl;
         a.download = 'menu.json';
+        document.body.append(a);
         a.click();
-        URL.revokeObjectURL(a.href);
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 
         dirtyCount = 0;
         try {
