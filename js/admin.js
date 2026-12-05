@@ -388,29 +388,6 @@
         }
     }
 
-    function downloadJson() {
-        state.updated_at = new Date().toISOString();
-        const blob = new Blob([JSON.stringify(state, null, 2) + '\n'], { type: 'application/json' });
-        const objectUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = objectUrl;
-        a.download = 'menu.json';
-        document.body.append(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-
-        dirtyCount = 0;
-        try {
-            localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ state, dirtyCount: 0 }));
-        } catch {
-            // ignore
-        }
-        renderChrome();
-        renderSummary();
-        showNotice('success', 'File menu.json berhasil diunduh! Unggah ke folder data/menu.json di GitHub untuk menerbitkan perubahan.');
-    }
-
     /* ===========================
        NAVIGATION & SHELL RENDERING
        =========================== */
@@ -1283,28 +1260,8 @@
             }
         } catch (error) {
             renderAll();
-            showNotice('error', `Gagal membaca ${DATA_URL} (${error.message}). Kamu tetap bisa memakai tombol "Impor JSON".`);
+            showNotice('error', `Gagal membaca ${DATA_URL} (${error.message}). Coba muat ulang atau periksa koneksi & token GitHub di Pengaturan.`);
         }
-    }
-
-    function handleImport(event) {
-        const file = event.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-            try {
-                const parsed = JSON.parse(String(reader.result));
-                state = normalizeDataset(parsed);
-                selectedIds.clear();
-                persistDraft(true);
-                renderAll();
-                showNotice('success', `Berhasil mengimpor ${state.menus.length} produk dari "${file.name}" ke draft.`);
-            } catch (error) {
-                showNotice('error', `File JSON tidak valid: ${error.message}`);
-            }
-            event.target.value = '';
-        };
-        reader.readAsText(file);
     }
 
     function renderAll() {
@@ -1381,8 +1338,6 @@
     $('logoutBtn').addEventListener('click', () => exitWorkspace());
     $('noticeCloseBtn').addEventListener('click', hideNotice);
     $('publishGithubBtn').addEventListener('click', publishToGithub);
-    $('downloadJsonBtn').addEventListener('click', downloadJson);
-    $('importFile').addEventListener('change', handleImport);
 
     $('reloadLiveBtn').addEventListener('click', () => {
         if (dirtyCount > 0 && !confirm('Buang semua perubahan draft yang belum diterbitkan dan muat ulang data dari situs?')) return;
