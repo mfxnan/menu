@@ -48,7 +48,9 @@ function formatIsoDate(iso) {
 function normalizePhoneDisplay(phone) {
     const digits = String(phone || '').replace(/\D/g, '');
     if (!digits) return '+62 877-1621-1819';
-    const normalized = digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
+    const normalized = digits.startsWith('0')
+        ? `62${digits.slice(1)}`
+        : (digits.startsWith('8') ? `62${digits}` : digits);
     if (normalized.startsWith('62') && normalized.length >= 11) {
         const local = normalized.slice(2);
         return `+62 ${local.slice(0, 3)}-${local.slice(3, 7)}-${local.slice(7)}`;
@@ -60,6 +62,7 @@ function normalizePhoneSchema(phone) {
     const digits = String(phone || '').replace(/\D/g, '');
     if (!digits) return '+6287716211819';
     if (digits.startsWith('0')) return `+62${digits.slice(1)}`;
+    if (digits.startsWith('8')) return `+62${digits}`;
     return `+${digits}`;
 }
 
@@ -379,19 +382,19 @@ function buildSitemap(lastmod) {
 function replaceMetaContent(html, attrName, attrValue, newContent) {
     const escaped = escapeHtml(newContent);
     const re = new RegExp(`(<meta\\s+${attrName}="${attrValue}"\\s+content=")[^"]*(")`, 'i');
-    return html.replace(re, `$1${escaped}$2`);
+    return html.replace(re, (_, prefix, suffix) => `${prefix}${escaped}${suffix}`);
 }
 
 function replaceTagTextById(html, id, newText) {
     const escaped = escapeHtml(newText);
     const re = new RegExp(`(<[^>]+\\bid="${id}"[^>]*>)([\\s\\S]*?)(<\\/[^>]+>)`);
-    return html.replace(re, `$1${escaped}$3`);
+    return html.replace(re, (_, open, _mid, close) => `${open}${escaped}${close}`);
 }
 
 function replaceImgSrcById(html, id, newSrc) {
     const escaped = escapeHtml(newSrc);
     const re = new RegExp(`(<img\\b[^>]*\\bid="${id}"[^>]*\\bsrc=")[^"]*(")`, 'i');
-    return html.replace(re, `$1${escaped}$2`);
+    return html.replace(re, (_, prefix, suffix) => `${prefix}${escaped}${suffix}`);
 }
 
 function main() {
@@ -412,7 +415,7 @@ function main() {
         : `Menu & Harga ${meta.displayBrand} Terbaru`;
     const indexDesc = `Cek daftar menu & harga ${meta.siteName} terbaru: Paket Promo, Bundling, Geprek, Hot Cheesy, Bucket & Minuman mulai ${minRp}.`;
 
-    indexHtml = indexHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(indexTitle)}</title>`);
+    indexHtml = indexHtml.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(indexTitle)}</title>`);
     indexHtml = replaceMetaContent(indexHtml, 'name', 'description', indexDesc);
     indexHtml = replaceMetaContent(indexHtml, 'property', 'og:site_name', meta.siteName);
     indexHtml = replaceMetaContent(indexHtml, 'property', 'og:title', indexTitle);
@@ -421,7 +424,7 @@ function main() {
     indexHtml = replaceMetaContent(indexHtml, 'name', 'twitter:description', indexDesc);
     indexHtml = indexHtml.replace(
         /(<link\s+rel="preload"\s+as="image"\s+href=")[^"]*(")/i,
-        `$1${escapeHtml(meta.heroImage)}$2`
+        (_, prefix, suffix) => `${prefix}${escapeHtml(meta.heroImage)}${suffix}`
     );
     indexHtml = replaceImgSrcById(indexHtml, 'brandLogo', meta.logoImage);
     indexHtml = replaceImgSrcById(indexHtml, 'heroImage', meta.heroImage);
@@ -438,7 +441,7 @@ function main() {
     indexHtml = replaceTagTextById(indexHtml, 'footerOutlet', `${meta.brandName} · ${meta.branch}`);
     indexHtml = indexHtml.replace(
         /(<details class="seo-card" id="faq">\s*<summary>)[\s\S]*?(<\/summary>)/,
-        `$1Pertanyaan Umum tentang Menu &amp; Harga ${escapeHtml(meta.siteName)}$2`
+        (_, open, close) => `${open}Pertanyaan Umum tentang Menu &amp; Harga ${escapeHtml(meta.siteName)}${close}`
     );
     indexHtml = replaceMarkedBlock(
         indexHtml,
@@ -462,7 +465,7 @@ function main() {
         : `Daftar Harga Menu ${meta.displayBrand} Lengkap`;
     const priceDesc = `Tabel daftar harga lengkap semua menu ${meta.siteName} terbaru: Promo Bundling, Rocket, Segar, Geprek, Hot Cheesy & Bucket.`;
 
-    priceHtml = priceHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(priceTitle)}</title>`);
+    priceHtml = priceHtml.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(priceTitle)}</title>`);
     priceHtml = replaceMetaContent(priceHtml, 'name', 'description', priceDesc);
     priceHtml = replaceMetaContent(priceHtml, 'property', 'og:site_name', meta.siteName);
     priceHtml = replaceMetaContent(priceHtml, 'property', 'og:title', priceTitle);
@@ -476,7 +479,7 @@ function main() {
     priceHtml = replaceTagTextById(priceHtml, 'footerOutlet', `${meta.brandName} · ${meta.branch}`);
     priceHtml = priceHtml.replace(
         /(<details class="seo-card" id="faq" open>\s*<summary>)[\s\S]*?(<\/summary>)/,
-        `$1Pertanyaan Umum tentang Menu &amp; Harga ${escapeHtml(meta.siteName)}$2`
+        (_, open, close) => `${open}Pertanyaan Umum tentang Menu &amp; Harga ${escapeHtml(meta.siteName)}${close}`
     );
     priceHtml = replaceMarkedBlock(
         priceHtml,

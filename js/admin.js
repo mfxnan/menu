@@ -252,15 +252,24 @@
             throw new Error('Lengkapi token, owner, repo, branch, dan path file JSON.');
         }
 
+        const makeAuthError = msg => {
+            const err = new Error(msg);
+            err.isAuthError = true;
+            return err;
+        };
+
         const repoRes = await fetch(
             `https://api.github.com/repos/${encodeURIComponent(cleanOwner)}/${encodeURIComponent(cleanRepo)}`,
             { headers: ghHeaders(cleanToken), cache: 'no-store' }
         );
         if (repoRes.status === 401) {
-            throw new Error('Token GitHub tidak valid atau sudah kedaluwarsa (HTTP 401).');
+            throw makeAuthError('Token GitHub tidak valid atau sudah kedaluwarsa (HTTP 401).');
+        }
+        if (repoRes.status === 403) {
+            throw makeAuthError('Akses token GitHub ditolak (HTTP 403). Periksa izin repositori pada token.');
         }
         if (repoRes.status === 404) {
-            throw new Error(`Repositori "${cleanOwner}/${cleanRepo}" tidak ditemukan atau tidak diberi akses pada token ini.`);
+            throw makeAuthError(`Repositori "${cleanOwner}/${cleanRepo}" tidak ditemukan atau tidak diberi akses pada token ini.`);
         }
         if (!repoRes.ok) {
             throw new Error(`Gagal memverifikasi repositori di GitHub (HTTP ${repoRes.status}).`);
@@ -268,7 +277,7 @@
 
         const repoData = await repoRes.json();
         if (!repoData?.permissions?.push) {
-            throw new Error('Token tidak memiliki izin tulis (Contents: Read and write) ke repositori ini.');
+            throw makeAuthError('Token tidak memiliki izin tulis (Contents: Read and write) ke repositori ini.');
         }
 
         const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
@@ -276,6 +285,9 @@
             `https://api.github.com/repos/${encodeURIComponent(cleanOwner)}/${encodeURIComponent(cleanRepo)}/contents/${encodedPath}?ref=${encodeURIComponent(cleanBranch)}`,
             { headers: ghHeaders(cleanToken), cache: 'no-store' }
         );
+        if (fileRes.status === 401 || fileRes.status === 403) {
+            throw makeAuthError(`Token tidak memiliki izin membaca/menulis branch "${cleanBranch}" (HTTP ${fileRes.status}).`);
+        }
         if (!fileRes.ok && fileRes.status !== 404) {
             throw new Error(`Gagal memeriksa branch "${cleanBranch}" / path "${cleanPath}" (HTTP ${fileRes.status}).`);
         }
@@ -735,8 +747,18 @@
         showNotice('success', `"${item.name}" dipindahkan ke urutan #${target + 1} di kategori ${item.category}.`);
     }
 
+    function normalizeSearchText(value) {
+        return String(value || '')
+            .toLocaleLowerCase('id-ID')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
+    }
+
     function getFilteredProducts() {
-        const q = $('filterSearch').value.toLocaleLowerCase('id-ID').trim();
+        const q = normalizeSearchText($('filterSearch').value);
+        const tokens = q ? q.split(' ') : [];
         const catFilter = $('categoryFilter').value;
         const statusFilter = $('statusFilter').value;
         const categoryRanks = new Map(state.category_order.map((cat, idx) => [cat, idx]));
@@ -746,9 +768,9 @@
                 if (catFilter && item.category !== catFilter) return false;
                 if (statusFilter === 'active' && !item.active) return false;
                 if (statusFilter === 'inactive' && item.active) return false;
-                if (!q) return true;
-                const text = `${item.name} ${item.category} ${item.description} ${item.search_terms}`.toLocaleLowerCase('id-ID');
-                return text.includes(q);
+                if (!tokens.length) return true;
+                const text = normalizeSearchText(`${item.name} ${item.category} ${item.description} ${item.search_terms}`);
+                return tokens.every(token => text.includes(token));
             })
             .sort((a, b) => {
                 if (a.category !== b.category) {
@@ -843,7 +865,7 @@
             const tdMenu = document.createElement('td');
             const wrap = document.createElement('div');
             wrap.className = 'menu-cell';
-            const previewUrl = safePreviewUrl(item.image_url);
+            const previewUrl = uploadedPreviewCache.get(item.image_url) || safePreviewUrl(item.image_url);
             if (previewUrl) {
                 const img = document.createElement('img');
                 img.className = 'menu-thumb';
@@ -1817,9 +1839,13 @@
                 await enterWorkspace(verified);
                 return;
             } catch (error) {
-                saveStoredAuth(null);
                 const errEl = $('loginError');
-                errEl.textContent = `Sesi token sebelumnya tidak lagi valid: ${error.message}`;
+                if (error?.isAuthError) {
+                    saveStoredAuth(null);
+                    errEl.textContent = `Sesi token sebelumnya tidak lagi valid: ${error.message}`;
+                } else {
+                    errEl.textContent = `Gagal menghubungi GitHub (${error?.message || 'koneksi bermasalah'}). Token tersimpan tetap aman — muat ulang halaman saat koneksi stabil.`;
+                }
                 errEl.classList.remove('hidden');
             }
         }

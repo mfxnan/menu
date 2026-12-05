@@ -343,7 +343,7 @@ function renderMenu() {
     if (!menuItems.length) {
         const empty = makeElement('div', 'empty-state');
         empty.append(makeElement('h3', '', 'Menu sedang disiapkan'));
-        empty.append(makeElement('p', '', 'Daftar menu outlet KS Tubun belum tersedia. Coba muat ulang setelah beberapa saat.'));
+        empty.append(makeElement('p', '', `Daftar menu ${outletLabel} belum tersedia. Coba muat ulang setelah beberapa saat.`));
         menuGrid.append(empty);
         return;
     }
