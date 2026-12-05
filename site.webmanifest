@@ -1,0 +1,23 @@
+{
+  "name": "Menu & Harga Rocket Chicken KS Tubun",
+  "short_name": "Menu Rocket",
+  "description": "Daftar menu dan harga terbaru Rocket Chicken Outlet KS Tubun, Rejasari, Purwokerto Barat.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f4f0",
+  "theme_color": "#c72e25",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1529,7 +1529,6 @@
                 errEl.classList.remove('hidden');
             }
         }
-        await loadFromSite(false);
         renderChrome();
     })();
 })();

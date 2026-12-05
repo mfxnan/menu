@@ -185,13 +185,35 @@ function buildMenuSections(grouped) {
     }));
 }
 
-function buildJsonLd(ctx, faqItems, { includeBreadcrumb = false, menuUrl = `${SITE_URL}/#menu` } = {}) {
+function buildJsonLd(ctx, faqItems, {
+    includeBreadcrumb = false,
+    includeFullMenu = false,
+    pageUrl = `${SITE_URL}/`,
+    menuUrl = `${SITE_URL}/daftar-harga`,
+} = {}) {
     const { outlet, grouped, minPrice, maxPrice } = ctx;
     const sameAs = [outlet.instagram_url, outlet.tiktok_url, outlet.facebook_url]
         .map(u => String(u || '').trim())
         .filter(Boolean);
+    const hasMap = String(outlet.maps_url || '').trim();
+
+    const menuNode = {
+        '@type': 'Menu',
+        '@id': `${menuUrl}#menu`,
+        name: 'Daftar Menu & Harga Rocket Chicken KS Tubun',
+        url: menuUrl,
+        ...(includeFullMenu ? { hasMenuSection: buildMenuSections(grouped) } : {}),
+    };
 
     const graph = [
+        {
+            '@type': 'WebSite',
+            '@id': `${SITE_URL}/#website`,
+            name: 'Rocket Chicken KS Tubun',
+            alternateName: 'Menu Rocket Chicken',
+            url: `${SITE_URL}/`,
+            inLanguage: 'id-ID',
+        },
         {
             '@type': 'FastFoodRestaurant',
             '@id': `${SITE_URL}/#restaurant`,
@@ -203,6 +225,7 @@ function buildJsonLd(ctx, faqItems, { includeBreadcrumb = false, menuUrl = `${SI
             telephone: normalizePhoneSchema(outlet.whatsapp),
             servesCuisine: ['Fried Chicken', 'Ayam Geprek', 'Indonesian Fast Food'],
             priceRange: `${formatRupiah(minPrice)} - ${formatRupiah(maxPrice)}`,
+            ...(hasMap ? { hasMap } : {}),
             ...(sameAs.length ? { sameAs } : {}),
             openingHoursSpecification: {
                 '@type': 'OpeningHoursSpecification',
@@ -217,17 +240,11 @@ function buildJsonLd(ctx, faqItems, { includeBreadcrumb = false, menuUrl = `${SI
                 addressRegion: 'Jawa Tengah',
                 addressCountry: 'ID',
             },
-            hasMenu: {
-                '@type': 'Menu',
-                '@id': `${SITE_URL}/daftar-harga.html#menu`,
-                name: 'Daftar Menu & Harga Rocket Chicken KS Tubun',
-                url: menuUrl,
-                hasMenuSection: buildMenuSections(grouped),
-            },
+            hasMenu: menuNode,
         },
         {
             '@type': 'FAQPage',
-            '@id': `${menuUrl.split('#')[0]}#faq`,
+            '@id': `${pageUrl}#faq`,
             mainEntity: faqItems.map(({ q, a }) => ({
                 '@type': 'Question',
                 name: q,
@@ -253,7 +270,7 @@ function buildJsonLd(ctx, faqItems, { includeBreadcrumb = false, menuUrl = `${SI
                     '@type': 'ListItem',
                     position: 2,
                     name: 'Daftar Harga Lengkap',
-                    item: `${SITE_URL}/daftar-harga.html`,
+                    item: `${SITE_URL}/daftar-harga`,
                 },
             ],
         });
@@ -304,7 +321,7 @@ function buildSitemap(lastmod) {
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>${SITE_URL}/daftar-harga.html</loc>
+    <loc>${SITE_URL}/daftar-harga</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
@@ -321,25 +338,35 @@ function main() {
     const updatedBadge = formatDateId(ctx.updatedAt);
     const lastmod = formatIsoDate(ctx.updatedAt);
 
-    // 1. Sync index.html
+    // 1. Sync index.html (lightweight Menu reference, FAQPage @id on root)
     const indexPath = path.join(ROOT, 'index.html');
     let indexHtml = fs.readFileSync(indexPath, 'utf8');
     indexHtml = replaceMarkedBlock(
         indexHtml,
         'LD-JSON',
-        buildJsonLd(ctx, faqItems, { includeBreadcrumb: false, menuUrl: `${SITE_URL}/daftar-harga.html` })
+        buildJsonLd(ctx, faqItems, {
+            includeBreadcrumb: false,
+            includeFullMenu: false,
+            pageUrl: `${SITE_URL}/`,
+            menuUrl: `${SITE_URL}/daftar-harga`,
+        })
     );
     indexHtml = replaceMarkedBlock(indexHtml, 'PRICE-LINK-COUNT', statsText);
     indexHtml = replaceMarkedBlock(indexHtml, 'FAQ', faqHtml);
     fs.writeFileSync(indexPath, indexHtml, 'utf8');
 
-    // 2. Sync daftar-harga.html
+    // 2. Sync daftar-harga.html (full 112-item Menu schema matching visible HTML)
     const pricePath = path.join(ROOT, 'daftar-harga.html');
     let priceHtml = fs.readFileSync(pricePath, 'utf8');
     priceHtml = replaceMarkedBlock(
         priceHtml,
         'LD-JSON',
-        buildJsonLd(ctx, faqItems, { includeBreadcrumb: true, menuUrl: `${SITE_URL}/daftar-harga.html` })
+        buildJsonLd(ctx, faqItems, {
+            includeBreadcrumb: true,
+            includeFullMenu: true,
+            pageUrl: `${SITE_URL}/daftar-harga`,
+            menuUrl: `${SITE_URL}/daftar-harga`,
+        })
     );
     priceHtml = replaceMarkedBlock(
         priceHtml,
