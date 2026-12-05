@@ -1,30 +1,37 @@
-# Menu Rocket Chicken KS Tubun (Statis)
+# Menu Rocket Chicken (Statis + Panel Admin GitHub)
 
-Website **daftar menu dan harga online** yang **100% statis** (HTML, CSS, JavaScript, dan satu file JSON) untuk Rocket Chicken outlet KS Tubun, Rejasari, Purwokerto.
+Website **daftar menu dan harga online** yang **100% statis** (HTML, CSS, JavaScript, dan satu file JSON) untuk Rocket Chicken — saat ini dikonfigurasi untuk **Outlet KS Tubun, Rejasari, Purwokerto** di **[menurocketchicken.web.id](https://menurocketchicken.web.id/)**, dan dirancang agar mudah diubah ke cabang lain langsung dari panel admin saat supervisor pindah outlet.
 
-Seluruh data menu, harga, urutan kategori, dan kontak outlet disimpan di [`data/menu.json`](data/menu.json), sehingga situs dapat di-hosting **gratis selamanya** di **GitHub Pages** atau **Cloudflare Pages** tanpa server backend, tanpa database berbayar, dan tanpa risiko *auto-pause*.
+Seluruh data menu, harga, urutan kategori, teks hero, foto profil/hero, dan kontak outlet tersimpan di [`data/menu.json`](data/menu.json). Situs di-hosting gratis di **Cloudflare Workers Static Assets** (atau **GitHub Pages**) tanpa server backend dan tanpa database berbayar.
 
 ---
 
 ## Fitur Utama
 
-### Katalog Publik (`index.html`)
-- **100% dari JSON statis:** memuat 100+ menu aktif, kategori, dan informasi outlet langsung dari [`data/menu.json`](data/menu.json).
-- **Sticky bar kategori & pencarian:** bar kategori (carousel Splide melingkar responsif) dan kotak pencarian tetap menempel di atas saat layar di-scroll, lengkap dengan pencarian lintas seluruh kategori.
-- **Modal detail & zoom foto menu:** setiap kartu menu dapat diklik untuk memperbesar foto utuh beserta deskripsi, harga, dan tombol **Tanya menu ini via WA** yang otomatis mengisi nama & harga menu ke pesan WhatsApp.
-- **Kontak & media sosial fleksibel:** tombol cepat ke **WhatsApp**, **Google Maps**, serta **Instagram / TikTok / Facebook** (link yang dikosongkan otomatis disembunyikan).
-- **Navigasi nyaman di HP & desktop:** tombol **Kembali ke atas (`↑`)**, tampilan 2 kolom di HP hingga 4 kolom di desktop, dan *eager loading* untuk 8 kartu teratas.
-- **Siap SEO & pratinjau share link:** dilengkapi tag Open Graph (`img/og-image.jpg`), Twitter Card, `<link rel="canonical">`, dan data terstruktur **JSON-LD (`FastFoodRestaurant`)**.
+### Katalog Publik (`/`) & Daftar Harga Lengkap (`/daftar-harga`)
+- **100% dari JSON statis:** memuat 112 menu aktif dalam 16 kategori, lengkap dengan foto WebP, deskripsi, dan informasi outlet dari [`data/menu.json`](data/menu.json).
+- **Sticky bar kategori & pencarian multi-kata:** bar kategori (carousel Splide melingkar responsif) dan kotak pencarian tetap menempel saat di-scroll, mendukung pencarian multi-kata lintas semua kategori (misalnya `"paket milkshake"` atau `"nasi strips"`).
+- **Modal detail & tombol WhatsApp per menu:** klik kartu menu untuk memperbesar foto utuh, melihat deskripsi/harga, dan klik **Tanya menu ini via WA** dengan pesan yang otomatis mencantumkan nama & harga menu.
+- **Halaman khusus `/daftar-harga` ([`daftar-harga.html`](daftar-harga.html)):** menampilkan tabel harga lengkap semua kategori dalam satu halaman dengan navigasi lompat kategori, pencarian instan, ramah cetak, pre-rendered HTML untuk crawler Google, sekaligus live-fetch dari `data/menu.json`.
+- **Kontak & media sosial fleksibel:** tombol cepat ke **WhatsApp** (otomatis menormalisasi `08...` → `628...`), **Google Maps**, serta **Instagram / TikTok / Facebook** (link kosong otomatis disembunyikan).
+- **SEO & performa optimal:**
+  - Auto-sync otomatis lewat GitHub Actions ([`.github/workflows/sync-seo.yml`](.github/workflows/sync-seo.yml) + [`scripts/sync-seo.mjs`](scripts/sync-seo.mjs)) setiap kali `data/menu.json` diterbitkan — memperbarui HTML statis `/daftar-harga`, Schema.org JSON-LD (`WebSite`, `FastFoodRestaurant`, `Menu`, `FAQPage`, `BreadcrumbList`), meta tag, teks hero, dan [`sitemap.xml`](sitemap.xml).
+  - Redirect **HTTP 301** otomatis dari domain lama (`menu.rocketchicken.workers.dev`) dan `www.menurocketchicken.web.id` ke `menurocketchicken.web.id` melalui [`worker.js`](worker.js).
+  - Halaman kustom [`404.html`](404.html), [`site.webmanifest`](site.webmanifest), dan ikon sentuh mobile (`apple-touch-icon.png`, `icon-192.png`).
 
-### Panel Admin Statis (`admin.html`)
-- **Dashboard modern tanpa backend:** navigasi sidebar 4 menu (**Ringkasan**, **Produk**, **Kategori**, **Pengaturan**) yang berjalan langsung di browser.
+### Panel Admin Statis (`/admin`)
+- **Dashboard modern tanpa backend:** 4 menu utama (**Ringkasan**, **Produk**, **Kategori**, **Pengaturan**), responsif di desktop & HP.
 - **Login aman khusus GitHub Fine-Grained Token:**
-  - Halaman admin hanya terbuka jika token terverifikasi memiliki izin tulis (`Contents: Read and write`) pada repositori target.
-  - Token hanya disimpan lokal di browser pengelola dan **tidak pernah ditulis ke dalam kode**.
-  - Tombol **Terbitkan ke GitHub** langsung membuat commit ke `data/menu.json` tanpa perlu unduh/unggah manual.
-- **Kelola produk & harga cepat:** edit harga dan angka urutan tampil langsung di kolom tabel, aksi massal (**Aktifkan / Nonaktifkan / Hapus**), serta modal tambah/edit menu lengkap dengan pratinjau gambar.
-- **Kelola kategori:** geser urutan tab kategori (↑/↓), tambah kategori baru, ubah nama kategori (otomatis memperbarui semua produknya), dan hapus kategori kosong.
-- **Pengaturan gerai & cadangan data:** ubah nama cabang, alamat, jam buka, nomor WhatsApp (otomatis menormalisasi `08...` → `628...`), link Maps/medsos, serta fitur **Unduh Cadangan** & **Impor JSON**.
+  - Hanya bisa masuk dengan token yang memiliki izin tulis (`Contents: Read and write`) pada repositori target.
+  - Default penyimpanan memakai `sessionStorage` (opsi *Ingat token di browser ini* tidak dicentang secara bawaan) dan token **tidak pernah disimpan ke dalam kode**.
+  - Terbit langsung ke GitHub melalui GitHub Contents API — **tanpa** mekanisme impor/ekspor JSON manual.
+- **Kelola produk & urutan per kategori (`1..N`):**
+  - Edit harga langsung di tabel, atur urutan per kategori menggunakan tombol `[↑] [angka] [↓]`, serta aksi massal (**Aktifkan / Nonaktifkan / Hapus**).
+  - Modal Tambah/Edit Produk aman dari klik luar tidak sengaja (hanya tertutup lewat tombol **✕** atau **Batal**), dan dilengkapi tombol **Upload WebP** langsung dari galeri HP/komputer (otomatis crop `800×600` WebP & commit ke `img/`).
+- **Kelola kategori:** geser urutan tab kategori (`↑` / `↓`), tambah kategori baru, ubah nama kategori (otomatis memperbarui seluruh produknya), dan hapus kategori kosong.
+- **Kustomisasi outlet lengkap (siap pindah cabang):**
+  - Ubah nama brand, nama cabang lengkap, nama cabang singkat (SEO), kota/provinsi, alamat, jam buka, WhatsApp, pesan default WA, Google Maps, medsos, serta teks banner hero (**Eyebrow**, **Judul H1**, **Deskripsi**).
+  - **Upload & konversi WebP langsung ke GitHub** untuk **Foto Profil Bulat** pojok kiri atas (`320×320` → `img/logo.webp`) dan **Foto Banner Hero** (lebar maks `1280px` → `img/hero.webp`), lengkap dengan pratinjau langsung. Favicon tab browser tetap menggunakan logo Rocket Chicken universal (`img/logo.png`).
 
 ---
 
@@ -32,37 +39,51 @@ Seluruh data menu, harga, urutan kategori, dan kontak outlet disimpan di [`data/
 
 ```text
 .
-├── index.html          # Halaman katalog menu & harga publik (+ modal detail & SEO)
-├── admin.html          # Panel admin statis (login GitHub Token + 4 menu pengelolaan)
+├── index.html                  # Halaman katalog foto menu utama (+ modal detail & SEO)
+├── daftar-harga.html           # Halaman khusus tabel daftar harga lengkap semua kategori
+├── admin.html                  # Panel admin statis (login GitHub Token + 4 menu pengelolaan)
+├── 404.html                    # Halaman error 404 kustom ramah pengunjung
 ├── data/
-│   └── menu.json       # Database statis menu, harga, urutan kategori, & info outlet
+│   └── menu.json               # Database statis menu, harga, urutan kategori, & kustomisasi outlet
 ├── css/
-│   ├── style.css       # Gaya katalog publik (responsif mobile & desktop)
-│   └── admin.css       # Gaya panel admin statis
+│   ├── style.css               # Gaya halaman publik (index, daftar-harga, 404)
+│   └── admin.css               # Gaya panel admin statis (desktop & mobile)
 ├── js/
-│   ├── app.js          # Render katalog, carousel loop, pencarian, modal, & link WA
-│   └── admin.js        # Autentikasi token GitHub, editor data, & GitHub Contents API
-├── img/                # Aset lokal: foto menu WebP, logo.jpg, logo.png, hero.webp, og-image.jpg
-│   └── README.md       # Panduan ukuran & penamaan aset gambar
-├── _headers            # Header keamanan & caching khusus Cloudflare Pages (otomatis diabaikan GitHub Pages)
-├── robots.txt          # Aturan crawler mesin pencari (blokir admin.html & arahkan ke sitemap)
-├── sitemap.xml         # Peta situs untuk Google Search Console
-├── LICENSE             # Lisensi proyek
-└── README.md           # Dokumentasi ini
+│   ├── app.js                  # Katalog utama, carousel Splide, pencarian multi-kata, modal, WA
+│   ├── daftar-harga.js         # Live loader, pencarian instan, & lompat kategori di /daftar-harga
+│   └── admin.js                # Autentikasi GitHub Token, editor menu/outlet, & upload WebP
+├── img/                        # Aset lokal: foto menu WebP, logo, hero, og-image, & ikon PWA
+│   └── README.md               # Panduan spesifikasi & upload aset gambar
+├── scripts/
+│   └── sync-seo.mjs            # Script Node.js tanpa dependensi untuk sinkronisasi HTML, JSON-LD & sitemap
+├── .github/workflows/
+│   └── sync-seo.yml            # GitHub Actions auto-sync SEO tiap kali data/menu.json berubah
+├── worker.js                   # Cloudflare Worker: redirect 301 domain lama/www & header keamanan
+├── wrangler.jsonc              # Konfigurasi Cloudflare Workers Static Assets & 404-page
+├── .assetsignore               # Daftar file internal yang tidak ikut diunggah sebagai aset publik
+├── _headers                    # Header keamanan, noindex /admin, & cache-control aset statis
+├── robots.txt                  # Aturan crawler (blokir /admin & arahkan ke sitemap.xml)
+├── sitemap.xml                 # Peta situs (/ dan /daftar-harga) untuk Google Search Console
+├── site.webmanifest            # Manifest ikon & tema aplikasi web mobile
+├── LICENSE                     # Lisensi proyek
+└── README.md                   # Dokumentasi ini
 ```
 
 ---
 
-## Cara Update Harga & Menu Sehari-hari
+## Cara Update Harga, Menu, atau Pindah Cabang
 
-1. Buka halaman admin situs kamu (`https://menurocketchicken.web.id/admin`).
-2. Masuk menggunakan **GitHub Fine-Grained Personal Access Token** milik repositori ini.
+1. Buka panel admin: **`https://menurocketchicken.web.id/admin`**.
+2. Masuk menggunakan **GitHub Fine-Grained Personal Access Token**.
 3. Lakukan perubahan yang diinginkan:
-   - **Ubah harga / urutan cepat:** masuk tab **Produk**, ketik angka baru langsung di kolom **Harga (Rp)** atau **Urutan**.
-   - **Tambah / edit produk:** klik **+ Tambah Produk** atau tombol **Edit** pada baris menu.
-   - **Ubah urutan kategori:** masuk tab **Kategori** lalu klik panah **↑ / ↓**.
-   - **Ubah WhatsApp / Maps / medsos:** masuk tab **Pengaturan**.
-4. Klik tombol merah **Terbitkan ke GitHub** di pojok kanan atas. Perubahan langsung tersimpan ke `data/menu.json` dan situs publik otomatis diperbarui dalam ±30 detik.
+   - **Ubah harga / urutan cepat:** tab **Produk** → ubah kolom **Harga (Rp)** atau klik panah **↑ / ↓** (urutan berlaku di dalam masing-masing kategori).
+   - **Tambah / edit produk & foto:** klik **+ Tambah Produk** atau **Edit** → gunakan tombol **Upload WebP** untuk langsung mengunggah foto dari HP/komputer.
+   - **Ubah urutan kategori:** tab **Kategori** → klik panah **↑ / ↓**.
+   - **Pindah cabang / ganti identitas outlet:** tab **Pengaturan** → ubah nama cabang, cabang singkat SEO, alamat, kota/provinsi, jam buka, WhatsApp, Maps, medsos, teks hero, lalu unggah **Foto Profil Bulat** & **Foto Banner Hero** baru → klik **Simpan Pengaturan Outlet ke Draft**.
+4. Klik tombol merah **Terbitkan ke GitHub** di pojok kanan atas.
+   - Perubahan tersimpan ke `data/menu.json`.
+   - Workflow GitHub Actions **Auto Sync SEO & Daftar Harga** otomatis berjalan (±10 detik) untuk memperbarui HTML statis, Schema.org, dan `sitemap.xml`.
+   - Cloudflare otomatis melakukan deploy dalam ±30 detik.
 
 ---
 
@@ -71,79 +92,53 @@ Seluruh data menu, harga, urutan kategori, dan kontak outlet disimpan di [`data/
 Siapa pun dapat menyalin proyek ini secara gratis untuk dipakai di outlet/cabang lain tanpa perlu menginstal aplikasi coding di komputer.
 
 ### Langkah 1 — Salin Proyek ke Akun GitHub Kamu
-1. Buat atau masuk ke akun [GitHub](https://github.com) untuk outlet kamu (misalnya username `rcoutletkamu`).
-2. Buka halaman impor GitHub: **[github.com/new/import](https://github.com/new/import)**.
-3. Isi formulir berikut:
+1. Buat atau masuk ke akun [GitHub](https://github.com) (misalnya username `rcoutletkamu`).
+2. Buka **[github.com/new/import](https://github.com/new/import)** dan isi:
    - **Old repository's clone URL:** `https://github.com/mfxnan/menu.git`
-   - **Repository name** *(pilih salah satu)*:
-     - Isi **`<username>.github.io`** (contoh: `rcoutletkamu.github.io`) jika ingin alamat pendek `https://rcoutletkamu.github.io/` *(disarankan)*.
-     - Atau isi **`menu`** jika ingin alamat `https://<username>.github.io/menu/`.
-   - **Privacy:** pilih **Public** *(wajib Public untuk GitHub Pages gratis)*.
-4. Klik **Begin import** dan tunggu proses selesai (±1 menit).
+   - **Repository name:** `menu` (atau `<username>.github.io` jika ingin memakai GitHub Pages tanpa domain kustom).
+   - **Privacy:** pilih **Public** *(wajib untuk GitHub Pages gratis; Cloudflare Workers mendukung Public maupun Private)*.
+3. Klik **Begin import** dan tunggu proses selesai (±1 menit).
 
-### Langkah 2 — Aktifkan GitHub Pages (Hosting Gratis)
-1. Buka repositori baru kamu di GitHub → klik tab **Settings** → menu **Pages** (di sidebar kiri).
-2. Pada bagian **Build and deployment → Source**, pilih **Deploy from a branch**.
-3. Pada **Branch**, pilih **`gh-pages`** (atau **`main`** jika kamu mengganti nama branch) dan folder **`/ (root)`**, lalu klik **Save**.
-4. Tunggu 1–2 menit lalu refresh halaman Settings → Pages; tautan website kamu akan muncul di bagian atas.
+### Langkah 2 — Pilih Hosting Gratis (Cloudflare Workers atau GitHub Pages)
 
-### Langkah 3 — Buat GitHub Token (Kunci Login Halaman Admin)
-Token ini berfungsi sebagai kata sandi login di `admin.html` agar hanya pemilik repositori yang bisa mengubah harga/menu.
+#### Opsi A — Cloudflare Workers Static Assets *(Disarankan, Mendukung Domain Kustom & Redirect 301)*
+1. Buka dashboard Cloudflare → **Workers & Pages** → **Create** → **Import a repository** → hubungkan repositori GitHub kamu.
+2. Pilih branch **`gh-pages`** (Cloudflare otomatis membaca [`wrangler.jsonc`](wrangler.jsonc), [`worker.js`](worker.js), dan [`.assetsignore`](.assetsignore)).
+3. Jika memakai domain sendiri, tambahkan di **Settings → Domains & Routes → Custom Domains**, lalu sesuaikan domain di:
+   - [`worker.js`](worker.js) (`CANONICAL_HOST` & `REDIRECT_HOSTS`)
+   - [`scripts/sync-seo.mjs`](scripts/sync-seo.mjs) (`SITE_URL`)
+   - [`robots.txt`](robots.txt) (`Sitemap:`)
+   - tag `canonical`, `og:url`, `og:image`, `twitter:image` di [`index.html`](index.html) & [`daftar-harga.html`](daftar-harga.html).
 
+#### Opsi B — GitHub Pages *(Paling Sederhana Tanpa Akun Cloudflare)*
+1. Di repositori GitHub kamu, buka **Settings → Pages**.
+2. Pada **Build and deployment → Source**, pilih **Deploy from a branch** → branch **`gh-pages`**, folder **`/ (root)`** → klik **Save**.
+3. Tunggu 1–2 menit lalu refresh; tautan website akan muncul di bagian atas halaman.
+
+### Langkah 3 — Buat GitHub Token (Kunci Login Panel Admin)
 1. Klik foto profil GitHub di pojok kanan atas → **Settings**.
-2. Di menu kiri paling bawah, klik **Developer settings** → **Personal access tokens** → **Fine-grained tokens**.
+2. Di sidebar paling bawah, klik **Developer settings → Personal access tokens → Fine-grained tokens**.
 3. Klik **Generate new token** dan isi:
    - **Token name:** bebas, misalnya `Admin Menu Outlet`.
    - **Expiration:** pilih masa berlaku (misalnya 90 hari atau 1 tahun).
    - **Repository access:** pilih **Only select repositories** → pilih repositori website kamu saja.
-   - **Permissions → Repository permissions → Contents:** ubah dari *No access* menjadi **Read and write**.
-4. Klik **Generate token** di paling bawah, lalu **salin dan simpan token** (`github_pat_...`) di tempat aman (catatan pribadi / password manager).
+   - **Permissions → Repository permissions → Contents:** ubah menjadi **Read and write**.
+4. Klik **Generate token**, lalu salin dan simpan token (`github_pat_...`) di tempat aman.
 
-### Langkah 4 — Ubah Info Outlet, WhatsApp, & Harga lewat `admin.html`
-1. Buka `<alamat-web-kamu>/admin.html`.
-2. Tempel token GitHub kamu.
-3. Klik **Pengaturan repositori target (opsional)** lalu isi:
-   - **Owner:** username GitHub kamu
-   - **Repository:** nama repositori kamu (misal `rcoutletkamu.github.io` atau `menu`)
-   - **Branch:** `gh-pages` (atau `main`, sesuai branch aktif di Langkah 2)
-   - **File JSON:** `data/menu.json`
-4. Klik **Masuk dengan GitHub Token**.
-5. Buka tab **Pengaturan** → ubah **Nama Outlet, Cabang, Alamat, Jam Buka, Nomor WhatsApp, Link Google Maps, dan Media Sosial** → klik **Simpan Info Gerai ke Draft**.
-6. Sesuaikan harga atau menu di tab **Produk** dan **Kategori**.
-7. Klik **Terbitkan ke GitHub** di pojok kanan atas — selesai!
+### Langkah 4 — Kustomisasi Outlet lewat `/admin`
+1. Buka `<alamat-web-kamu>/admin` (atau `/admin.html` di GitHub Pages).
+2. Tempel token GitHub kamu, buka **Pengaturan repositori target (opsional)** lalu isi **Owner**, **Repository**, **Branch** (`gh-pages`), dan **File JSON** (`data/menu.json`).
+3. Klik **Masuk dengan GitHub Token**.
+4. Masuk tab **Pengaturan** → ubah identitas cabang, alamat, WhatsApp, Maps, teks hero, serta unggah **Foto Profil Bulat** & **Foto Banner Hero** baru → klik **Simpan Pengaturan Outlet ke Draft**.
+5. Sesuaikan menu/harga di tab **Produk** dan **Kategori**, lalu klik **Terbitkan ke GitHub**.
 
-### Langkah 5 — Ganti Logo, Gambar Pratinjau, & Pengaturan Default (Opsional tapi Disarankan)
-Agar tidak perlu mengisi nama repo berulang kali saat login dan tampilan share link WhatsApp memakai identitas outlet kamu sendiri, ganti file berikut langsung lewat tombol **Edit** / **Upload files** di web GitHub:
-
-| File | Kegunaan | Yang Perlu Diganti |
-| :--- | :--- | :--- |
-| [`img/logo.jpg`](img/logo.jpg) | Logo bulat di pojok kiri atas halaman & admin | Timpa dengan logo outlet kamu (`320×320`, JPG) |
-| [`img/logo.png`](img/logo.png) | Favicon (ikon kecil di tab browser) | Timpa dengan ikon outlet kamu (`PNG`) |
-| [`img/og-image.jpg`](img/og-image.jpg) | Gambar banner saat link dibagikan di WhatsApp/medsos | Timpa dengan banner outlet kamu (`1200×630`, JPG `<300 KB`) |
-| [`img/hero.webp`](img/hero.webp) | Foto banner utama di bagian atas katalog | Opsional: timpa jika ingin foto banner berbeda |
-| [`index.html`](index.html) | Judul tab, meta share WhatsApp, & info Google (JSON-LD) | Ubah teks cabang, URL `og:url`, `og:image`, `canonical`, serta alamat/telepon/Instagram di blok `application/ld+json` |
-| [`admin.html`](admin.html) & [`js/admin.js`](js/admin.js) | Nilai bawaan Owner, Repository, & Branch di form login | Ubah `mfxnan`, `menu`, dan `gh-pages` (`DEFAULT_GH` di `js/admin.js` serta atribut `value="..."` di `admin.html`) menjadi repo kamu |
-
-> **Menambah foto menu baru:** unggah gambar WebP (huruf kecil tanpa spasi, contoh `img/paket-baru.webp`) ke folder `img/` di GitHub, lalu isi `img/paket-baru.webp` pada kolom **Path / URL gambar** di `admin.html`. Lihat detailnya di [`img/README.md`](img/README.md).
-
----
-
-## Alternatif Hosting: Cloudflare Pages (Gratis)
-
-Selain GitHub Pages, proyek ini juga langsung jalan di Cloudflare Pages:
-1. Masuk ke dashboard Cloudflare → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-2. Pilih repositori GitHub kamu.
-3. Pengaturan build:
-   - **Framework preset:** `None`
-   - **Build command:** *(kosongkan)*
-   - **Build output directory:** `/` *(atau `.`)*
-4. Klik **Save and Deploy**.
+*(Opsional: ubah nilai bawaan `DEFAULT_GH` di [`js/admin.js`](js/admin.js) serta atribut `value` di [`admin.html`](admin.html) ke username/repo kamu agar tidak perlu mengisinya lagi saat login, dan ganti [`img/og-image.jpg`](img/og-image.jpg) untuk banner share link WhatsApp.)*
 
 ---
 
 ## Uji Coba Lokal (Untuk Developer)
 
-Tidak memerlukan *build tools* atau instalasi dependensi. Jalankan server statis dari folder proyek:
+Tidak memerlukan *build tools* atau instalasi paket `npm`. Jalankan server statis dari folder proyek:
 
 ```bash
 python3 -m http.server 8000
@@ -151,18 +146,27 @@ python3 -m http.server 8000
 
 Lalu buka di browser:
 - Katalog publik: `http://localhost:8000/`
+- Daftar harga lengkap: `http://localhost:8000/daftar-harga.html`
 - Panel admin: `http://localhost:8000/admin.html`
+
+Untuk menjalankan sinkronisasi SEO & daftar harga statis secara manual di lokal (membutuhkan Node.js 20+):
+
+```bash
+node scripts/sync-seo.mjs
+```
 
 ---
 
 ## Pemecahan Masalah Umum
 
 - **Gambar pratinjau WhatsApp masih menampilkan gambar lama setelah mengganti `img/og-image.jpg`:**
-  WhatsApp menyimpan cache gambar berdasarkan URL. Ubah angka versi `?v=3` menjadi `?v=4` pada meta `og:image` dan `twitter:image` di [`index.html`](index.html).
+  WhatsApp menyimpan cache berdasarkan URL. Naikkan angka versi `?v=3` menjadi `?v=4` pada meta `og:image` dan `twitter:image` di [`index.html`](index.html), [`daftar-harga.html`](daftar-harga.html), dan [`scripts/sync-seo.mjs`](scripts/sync-seo.mjs).
 - **Login admin ditolak dengan pesan *"Token tidak memiliki izin tulis"*:**
-  Pastikan saat membuat Fine-Grained Token, izin **Repository permissions → Contents** sudah diubah ke **Read and write** dan repositori target sudah dicentang.
-- **Foto menu tidak tampil di katalog:**
-  Periksa apakah nama file di kolom `image_url` persis sama huruf besar/kecilnya dengan nama file di folder `img/` (GitHub Pages bersifat *case-sensitive*).
+  Pastikan pada Fine-Grained Token, izin **Repository permissions → Contents** sudah disetel ke **Read and write** dan repositori target sudah dipilih.
+- **Foto baru yang baru diunggah belum langsung muncul di katalog publik:**
+  Setelah klik **Upload Foto / Upload WebP**, jangan lupa klik **Simpan** lalu **Terbitkan ke GitHub** di pojok kanan atas, dan tunggu ±30 detik sampai Cloudflare selesai deploy.
+- **Foto menu tidak tampil saat mengetik path manual:**
+  Pastikan penulisan path di kolom `image_url` persis sama huruf besar/kecilnya dengan nama file di folder `img/` (Cloudflare & GitHub bersifat *case-sensitive*).
 
 ---
 
