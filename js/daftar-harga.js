@@ -66,11 +66,22 @@ function safeUrl(value) {
     }
 }
 
+function safeImageUrl(value) {
+    const trimmed = String(value || '').trim();
+    if (!trimmed) return '';
+    try {
+        const parsed = new URL(trimmed, window.location.href);
+        return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '';
+    } catch {
+        return '';
+    }
+}
+
 function applyOutletInfo(outlet) {
     if (!outlet || typeof outlet !== 'object') return;
     const brandName = String(outlet.name || 'ROCKET CHICKEN').trim();
     const branch = String(outlet.branch || '').trim();
-    const city = String(outlet.city || '').trim();
+    const shortBranch = String(outlet.short_branch || branch.split('-')[0] || '').trim();
     const hours = String(outlet.hours || '').trim();
     const address = String(outlet.address || '').trim();
 
@@ -78,10 +89,15 @@ function applyOutletInfo(outlet) {
     const outletBranchEl = document.getElementById('outletBranch');
     const footerOutletEl = document.getElementById('footerOutlet');
     const outletMetaEl = document.getElementById('outletMeta');
+    const brandLogoEl = document.getElementById('brandLogo');
+    const priceKickerEl = document.getElementById('priceKicker');
 
     if (outletNameEl) outletNameEl.textContent = brandName.toUpperCase();
-    if (outletBranchEl) outletBranchEl.textContent = [branch, city].filter(Boolean).join(' - ');
+    if (outletBranchEl) outletBranchEl.textContent = branch;
     if (footerOutletEl) footerOutletEl.textContent = [brandName, branch].filter(Boolean).join(' · ');
+    if (priceKickerEl && shortBranch) priceKickerEl.textContent = `${brandName} · ${shortBranch}`;
+    const logoSrc = safeImageUrl(outlet.logo_image || '');
+    if (brandLogoEl && logoSrc) brandLogoEl.src = logoSrc;
 
     if (outletMetaEl) {
         outletMetaEl.replaceChildren();

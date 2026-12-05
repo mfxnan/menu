@@ -3,6 +3,9 @@
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
+    "short_branch": "KS Tubun Purwokerto",
+    "city": "Purwokerto Barat",
+    "region": "Jawa Tengah",
     "address": "Jl. KS Tubun, Rejasari, Purwokerto Barat, Banyumas",
     "hours": "Buka setiap hari, jam 09.00 - 22.00 WIB",
     "whatsapp": "6287716211819",
@@ -10,7 +13,12 @@
     "maps_url": "https://www.google.com/maps/search/?api=1&query=Rocket+Chicken+KS+Tubun+Rejasari+Purwokerto",
     "instagram_url": "https://instagram.com/rckstubun",
     "tiktok_url": "",
-    "facebook_url": ""
+    "facebook_url": "",
+    "logo_image": "img/logo.jpg",
+    "hero_image": "img/hero.webp",
+    "hero_eyebrow": "Pengin Makan Enakk? · KS Tubun",
+    "hero_title": "Menu & Harga Rocket Chicken",
+    "hero_subtitle": "Cek daftar menu dan harga terbaru Rocket Chicken outlet KS Tubun, lalu hubungi kami lewat WhatsApp atau kunjungi langsung outletnya."
   },
   "category_order": [
     "Menu Baru",

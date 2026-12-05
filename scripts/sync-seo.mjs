@@ -135,30 +135,74 @@ function loadAndGroupMenu() {
     };
 }
 
+function getOutletMeta(outlet = {}) {
+    const brandName = String(outlet.name || 'ROCKET CHICKEN').trim();
+    const displayBrand = brandName === brandName.toUpperCase()
+        ? brandName.toLowerCase().replace(/\b\w/g, c => c.toUpperCase())
+        : brandName;
+    const branch = String(outlet.branch || 'Outlet KS Tubun - Rejasari - Purwokerto').trim();
+    const shortBranch = String(outlet.short_branch || branch.split('-')[0] || '').trim();
+    const city = String(outlet.city || '').trim();
+    const region = String(outlet.region || '').trim();
+    const address = String(outlet.address || '').trim();
+    const hours = String(outlet.hours || 'Buka setiap hari, jam 09.00 - 22.00 WIB').trim();
+    const logoImage = String(outlet.logo_image || 'img/logo.jpg').trim();
+    const heroImage = String(outlet.hero_image || 'img/hero.webp').trim();
+    const heroEyebrow = String(outlet.hero_eyebrow || `Pengin Makan Enakk? · ${shortBranch}`).trim();
+    const heroTitle = String(outlet.hero_title || `Menu & Harga ${displayBrand}`).trim();
+    const heroSubtitle = String(
+        outlet.hero_subtitle ||
+        `Cek daftar menu dan harga terbaru ${displayBrand} ${shortBranch}, lalu hubungi kami lewat WhatsApp atau kunjungi langsung outletnya.`
+    ).trim();
+    const siteName = shortBranch ? `${displayBrand} ${shortBranch}` : displayBrand;
+
+    return {
+        brandName,
+        displayBrand,
+        branch,
+        shortBranch,
+        city,
+        region,
+        address,
+        hours,
+        logoImage,
+        heroImage,
+        heroEyebrow,
+        heroTitle,
+        heroSubtitle,
+        siteName,
+    };
+}
+
+function toAbsoluteUrl(assetPath) {
+    const clean = String(assetPath || '').trim();
+    if (!clean) return '';
+    if (/^https?:\/\//i.test(clean)) return clean;
+    return `${SITE_URL}/${clean.replace(/^\/+/, '')}`;
+}
+
 function buildFaqItems(ctx) {
     const { outlet, grouped, minPrice, maxPrice, activeMenus } = ctx;
-    const branch = outlet.branch || 'Outlet KS Tubun';
-    const address = outlet.address || 'Jl. KS Tubun, Rejasari, Purwokerto Barat';
-    const hours = outlet.hours || 'Setiap hari, 09.00 – 22.00 WIB';
+    const meta = getOutletMeta(outlet);
     const phoneDisplay = normalizePhoneDisplay(outlet.whatsapp);
     const catNames = grouped.map(([cat]) => cat).join(', ');
 
     return [
         {
-            q: 'Berapa kisaran harga menu Rocket Chicken KS Tubun Purwokerto?',
+            q: `Berapa kisaran harga menu ${meta.siteName}?`,
             a: `Saat ini tersedia ${activeMenus.length} menu aktif dengan harga mulai dari ${formatRupiah(minPrice)} hingga ${formatRupiah(maxPrice)} untuk paket besar keluarga seperti Ayam Utuh dan Paket Bucket.`,
         },
         {
-            q: 'Apa saja kategori menu yang tersedia di Rocket Chicken?',
+            q: `Apa saja kategori menu yang tersedia di ${meta.displayBrand}?`,
             a: `Tersedia ${grouped.length} kategori menu lengkap: ${catNames}.`,
         },
         {
-            q: 'Di mana lokasi dan jam buka Rocket Chicken KS Tubun?',
-            a: `Rocket Chicken ${branch} berlokasi di ${address}. Jam operasional: ${hours}.`,
+            q: `Di mana lokasi dan jam buka ${meta.siteName}?`,
+            a: `${meta.displayBrand} ${meta.branch} berlokasi di ${meta.address || meta.city}. Jam operasional: ${meta.hours}.`,
         },
         {
             q: 'Apakah bisa cek stok atau pesan menu lewat WhatsApp?',
-            a: `Ya, kamu dapat langsung klik tombol Chat WhatsApp untuk menghubungi Rocket Chicken ${branch} di nomor ${phoneDisplay}.`,
+            a: `Ya, kamu dapat langsung klik tombol Chat WhatsApp untuk menghubungi ${meta.displayBrand} ${meta.branch} di nomor ${phoneDisplay}.`,
         },
     ];
 }
@@ -179,7 +223,7 @@ function buildMenuSections(grouped) {
                 },
             };
             if (item.description) node.description = item.description;
-            if (item.image_url) node.image = `${SITE_URL}/${item.image_url}`;
+            if (item.image_url) node.image = toAbsoluteUrl(item.image_url);
             return node;
         }),
     }));
@@ -192,6 +236,7 @@ function buildJsonLd(ctx, faqItems, {
     menuUrl = `${SITE_URL}/daftar-harga`,
 } = {}) {
     const { outlet, grouped, minPrice, maxPrice } = ctx;
+    const meta = getOutletMeta(outlet);
     const sameAs = [outlet.instagram_url, outlet.tiktok_url, outlet.facebook_url]
         .map(u => String(u || '').trim())
         .filter(Boolean);
@@ -200,26 +245,34 @@ function buildJsonLd(ctx, faqItems, {
     const menuNode = {
         '@type': 'Menu',
         '@id': `${menuUrl}#menu`,
-        name: 'Daftar Menu & Harga Rocket Chicken KS Tubun',
+        name: `Daftar Menu & Harga ${meta.siteName}`,
         url: menuUrl,
         ...(includeFullMenu ? { hasMenuSection: buildMenuSections(grouped) } : {}),
+    };
+
+    const addressNode = {
+        '@type': 'PostalAddress',
+        ...(meta.address ? { streetAddress: meta.address } : {}),
+        ...(meta.city ? { addressLocality: meta.city } : {}),
+        ...(meta.region ? { addressRegion: meta.region } : {}),
+        addressCountry: 'ID',
     };
 
     const graph = [
         {
             '@type': 'WebSite',
             '@id': `${SITE_URL}/#website`,
-            name: 'Rocket Chicken KS Tubun',
-            alternateName: 'Menu Rocket Chicken',
+            name: meta.siteName,
+            alternateName: `Menu ${meta.displayBrand}`,
             url: `${SITE_URL}/`,
             inLanguage: 'id-ID',
         },
         {
             '@type': 'FastFoodRestaurant',
             '@id': `${SITE_URL}/#restaurant`,
-            name: 'Rocket Chicken KS Tubun Purwokerto',
-            alternateName: 'Rocket Chicken Outlet KS Tubun Rejasari',
-            description: 'Daftar menu dan harga terbaru Rocket Chicken outlet KS Tubun, Rejasari, Purwokerto Barat, Banyumas.',
+            name: meta.siteName,
+            alternateName: `${meta.displayBrand} ${meta.branch}`.trim(),
+            description: `Daftar menu dan harga terbaru ${meta.displayBrand} ${meta.branch}${meta.address ? `, ${meta.address}` : ''}.`,
             url: `${SITE_URL}/`,
             image: `${SITE_URL}/img/og-image.jpg?v=3`,
             telephone: normalizePhoneSchema(outlet.whatsapp),
@@ -233,13 +286,7 @@ function buildJsonLd(ctx, faqItems, {
                 opens: '09:00',
                 closes: '22:00',
             },
-            address: {
-                '@type': 'PostalAddress',
-                streetAddress: 'Jl. KS Tubun, Rejasari',
-                addressLocality: 'Purwokerto Barat',
-                addressRegion: 'Jawa Tengah',
-                addressCountry: 'ID',
-            },
+            address: addressNode,
             hasMenu: menuNode,
         },
         {
@@ -276,7 +323,6 @@ function buildJsonLd(ctx, faqItems, {
         });
     }
 
-    // Escape closing script tags defensively
     const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
         .replace(/<\/script/gi, '<\\/script');
     return `\n    <script type="application/ld+json">${json}</script>\n    `;
@@ -330,17 +376,70 @@ function buildSitemap(lastmod) {
 `;
 }
 
+function replaceMetaContent(html, attrName, attrValue, newContent) {
+    const escaped = escapeHtml(newContent);
+    const re = new RegExp(`(<meta\\s+${attrName}="${attrValue}"\\s+content=")[^"]*(")`, 'i');
+    return html.replace(re, `$1${escaped}$2`);
+}
+
+function replaceTagTextById(html, id, newText) {
+    const escaped = escapeHtml(newText);
+    const re = new RegExp(`(<[^>]+\\bid="${id}"[^>]*>)([\\s\\S]*?)(<\\/[^>]+>)`);
+    return html.replace(re, `$1${escaped}$3`);
+}
+
+function replaceImgSrcById(html, id, newSrc) {
+    const escaped = escapeHtml(newSrc);
+    const re = new RegExp(`(<img\\b[^>]*\\bid="${id}"[^>]*\\bsrc=")[^"]*(")`, 'i');
+    return html.replace(re, `$1${escaped}$2`);
+}
+
 function main() {
     const ctx = loadAndGroupMenu();
+    const meta = getOutletMeta(ctx.outlet);
     const faqItems = buildFaqItems(ctx);
     const faqHtml = buildFaqHtml(faqItems);
     const statsText = `${ctx.activeMenus.length} menu aktif dalam ${ctx.grouped.length} kategori`;
     const updatedBadge = formatDateId(ctx.updatedAt);
     const lastmod = formatIsoDate(ctx.updatedAt);
+    const minRp = formatRupiah(ctx.minPrice).replace(/\s+/g, '');
 
-    // 1. Sync index.html (lightweight Menu reference, FAQPage @id on root)
+    // 1. Sync index.html
     const indexPath = path.join(ROOT, 'index.html');
     let indexHtml = fs.readFileSync(indexPath, 'utf8');
+    const indexTitle = meta.shortBranch
+        ? `Menu & Harga ${meta.displayBrand} Terbaru | ${meta.shortBranch}`
+        : `Menu & Harga ${meta.displayBrand} Terbaru`;
+    const indexDesc = `Cek daftar menu & harga ${meta.siteName} terbaru: Paket Promo, Bundling, Geprek, Hot Cheesy, Bucket & Minuman mulai ${minRp}.`;
+
+    indexHtml = indexHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(indexTitle)}</title>`);
+    indexHtml = replaceMetaContent(indexHtml, 'name', 'description', indexDesc);
+    indexHtml = replaceMetaContent(indexHtml, 'property', 'og:site_name', meta.siteName);
+    indexHtml = replaceMetaContent(indexHtml, 'property', 'og:title', indexTitle);
+    indexHtml = replaceMetaContent(indexHtml, 'property', 'og:description', indexDesc);
+    indexHtml = replaceMetaContent(indexHtml, 'name', 'twitter:title', indexTitle);
+    indexHtml = replaceMetaContent(indexHtml, 'name', 'twitter:description', indexDesc);
+    indexHtml = indexHtml.replace(
+        /(<link\s+rel="preload"\s+as="image"\s+href=")[^"]*(")/i,
+        `$1${escapeHtml(meta.heroImage)}$2`
+    );
+    indexHtml = replaceImgSrcById(indexHtml, 'brandLogo', meta.logoImage);
+    indexHtml = replaceImgSrcById(indexHtml, 'heroImage', meta.heroImage);
+    indexHtml = replaceTagTextById(indexHtml, 'outletName', meta.brandName);
+    indexHtml = replaceTagTextById(indexHtml, 'outletBranch', meta.branch);
+    indexHtml = replaceTagTextById(indexHtml, 'heroEyebrow', meta.heroEyebrow);
+    indexHtml = replaceTagTextById(indexHtml, 'heroTitle', meta.heroTitle);
+    indexHtml = replaceTagTextById(indexHtml, 'heroSubtitle', meta.heroSubtitle);
+    indexHtml = replaceTagTextById(
+        indexHtml,
+        'contactSubtitle',
+        `Hubungi ${meta.siteName} lewat WhatsApp, ikuti media sosial kami, atau buka petunjuk arah di Google Maps.`
+    );
+    indexHtml = replaceTagTextById(indexHtml, 'footerOutlet', `${meta.brandName} · ${meta.branch}`);
+    indexHtml = indexHtml.replace(
+        /(<details class="seo-card" id="faq">\s*<summary>)[\s\S]*?(<\/summary>)/,
+        `$1Pertanyaan Umum tentang Menu &amp; Harga ${escapeHtml(meta.siteName)}$2`
+    );
     indexHtml = replaceMarkedBlock(
         indexHtml,
         'LD-JSON',
@@ -355,9 +454,30 @@ function main() {
     indexHtml = replaceMarkedBlock(indexHtml, 'FAQ', faqHtml);
     fs.writeFileSync(indexPath, indexHtml, 'utf8');
 
-    // 2. Sync daftar-harga.html (full 112-item Menu schema matching visible HTML)
+    // 2. Sync daftar-harga.html
     const pricePath = path.join(ROOT, 'daftar-harga.html');
     let priceHtml = fs.readFileSync(pricePath, 'utf8');
+    const priceTitle = meta.shortBranch
+        ? `Daftar Harga Menu ${meta.displayBrand} Lengkap | ${meta.shortBranch}`
+        : `Daftar Harga Menu ${meta.displayBrand} Lengkap`;
+    const priceDesc = `Tabel daftar harga lengkap semua menu ${meta.siteName} terbaru: Promo Bundling, Rocket, Segar, Geprek, Hot Cheesy & Bucket.`;
+
+    priceHtml = priceHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(priceTitle)}</title>`);
+    priceHtml = replaceMetaContent(priceHtml, 'name', 'description', priceDesc);
+    priceHtml = replaceMetaContent(priceHtml, 'property', 'og:site_name', meta.siteName);
+    priceHtml = replaceMetaContent(priceHtml, 'property', 'og:title', priceTitle);
+    priceHtml = replaceMetaContent(priceHtml, 'property', 'og:description', priceDesc);
+    priceHtml = replaceMetaContent(priceHtml, 'name', 'twitter:title', priceTitle);
+    priceHtml = replaceMetaContent(priceHtml, 'name', 'twitter:description', priceDesc);
+    priceHtml = replaceImgSrcById(priceHtml, 'brandLogo', meta.logoImage);
+    priceHtml = replaceTagTextById(priceHtml, 'outletName', meta.brandName);
+    priceHtml = replaceTagTextById(priceHtml, 'outletBranch', meta.branch);
+    priceHtml = replaceTagTextById(priceHtml, 'priceKicker', `${meta.displayBrand} · ${meta.shortBranch || meta.branch}`);
+    priceHtml = replaceTagTextById(priceHtml, 'footerOutlet', `${meta.brandName} · ${meta.branch}`);
+    priceHtml = priceHtml.replace(
+        /(<details class="seo-card" id="faq" open>\s*<summary>)[\s\S]*?(<\/summary>)/,
+        `$1Pertanyaan Umum tentang Menu &amp; Harga ${escapeHtml(meta.siteName)}$2`
+    );
     priceHtml = replaceMarkedBlock(
         priceHtml,
         'LD-JSON',
@@ -371,7 +491,7 @@ function main() {
     priceHtml = replaceMarkedBlock(
         priceHtml,
         'HERO-SUB',
-        `Daftar harga lengkap ${ctx.activeMenus.length} menu aktif Rocket Chicken Outlet KS Tubun, Rejasari, Purwokerto Barat — mulai dari ${formatRupiah(ctx.minPrice)} hingga ${formatRupiah(ctx.maxPrice)}. Otomatis sinkron dengan katalog terbaru.`
+        `Daftar harga lengkap ${ctx.activeMenus.length} menu aktif ${meta.displayBrand} ${meta.branch}${meta.address ? ` (${meta.address})` : ''} — mulai dari ${formatRupiah(ctx.minPrice)} hingga ${formatRupiah(ctx.maxPrice)}. Otomatis sinkron dengan katalog terbaru.`
     );
     priceHtml = replaceMarkedBlock(priceHtml, 'STATS-TEXT', statsText);
     priceHtml = replaceMarkedBlock(priceHtml, 'UPDATED-BADGE', updatedBadge);
@@ -384,7 +504,7 @@ function main() {
     const sitemapPath = path.join(ROOT, 'sitemap.xml');
     fs.writeFileSync(sitemapPath, buildSitemap(lastmod), 'utf8');
 
-    console.log(`Synced SEO files: ${ctx.activeMenus.length} menus across ${ctx.grouped.length} categories (lastmod ${lastmod}).`);
+    console.log(`Synced SEO & outlet branding (${meta.siteName}): ${ctx.activeMenus.length} menus across ${ctx.grouped.length} categories (lastmod ${lastmod}).`);
 }
 
 main();

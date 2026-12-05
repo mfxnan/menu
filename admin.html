@@ -14,8 +14,8 @@
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="css/admin.css?v=20261205">
-    <script src="js/admin.js?v=20261205" defer></script>
+    <link rel="stylesheet" href="css/admin.css?v=20261205b">
+    <script src="js/admin.js?v=20261205b" defer></script>
 </head>
 
 <body>
@@ -106,7 +106,7 @@
     <div id="adminShell" class="admin-shell hidden">
         <aside class="admin-sidebar" aria-label="Navigasi panel admin">
             <a class="sidebar-brand" href="#ringkasan">
-                <img src="img/logo.jpg" alt="" aria-hidden="true" width="38" height="38">
+                <img id="sidebarLogo" src="img/logo.jpg" alt="" aria-hidden="true" width="38" height="38">
                 <div>
                     <strong id="sidebarStoreName">ROCKET CHICKEN</strong>
                     <small id="sidebarBranch">ADMIN · KS TUBUN</small>
@@ -464,26 +464,41 @@
 
                     <form id="outletForm" class="card">
                         <div class="card-head">
-                            <h3>Info Gerai &amp; Kontak Publik</h3>
-                            <span class="muted">Link medsos yang kosong otomatis disembunyikan di katalog</span>
+                            <h3>Identitas Outlet, Kontak &amp; Tampilan</h3>
+                            <span class="muted">Ubah seluruh identitas saat pindah cabang — otomatis sinkron ke katalog &amp; SEO</span>
                         </div>
                         <div class="form-grid">
                             <div class="field">
-                                <label for="outletName">Nama outlet</label>
-                                <input id="outletName" type="text" maxlength="80" required>
+                                <label for="outletName">Nama brand / outlet</label>
+                                <input id="outletName" type="text" maxlength="80" placeholder="ROCKET CHICKEN" required>
                             </div>
                             <div class="field">
-                                <label for="outletBranch">Nama cabang</label>
-                                <input id="outletBranch" type="text" maxlength="120">
+                                <label for="outletBranch">Nama cabang lengkap (header)</label>
+                                <input id="outletBranch" type="text" maxlength="120"
+                                    placeholder="Outlet KS Tubun - Rejasari - Purwokerto">
                             </div>
                             <div class="field">
-                                <label for="outletAddress">Alamat singkat</label>
-                                <input id="outletAddress" type="text" maxlength="200">
+                                <label for="outletShortBranch">Nama cabang singkat (judul SEO &amp; tab browser)</label>
+                                <input id="outletShortBranch" type="text" maxlength="80"
+                                    placeholder="Contoh: KS Tubun Purwokerto">
                             </div>
                             <div class="field">
                                 <label for="outletHours">Jam buka</label>
                                 <input id="outletHours" type="text" maxlength="100"
-                                    placeholder="Buka setiap hari 09.00 - 21.00">
+                                    placeholder="Buka setiap hari, jam 09.00 - 22.00 WIB">
+                            </div>
+                            <div class="field form-span">
+                                <label for="outletAddress">Alamat lengkap outlet</label>
+                                <input id="outletAddress" type="text" maxlength="200"
+                                    placeholder="Jl. KS Tubun, Rejasari, Purwokerto Barat, Banyumas">
+                            </div>
+                            <div class="field">
+                                <label for="outletCity">Kecamatan / Kota (SEO Google)</label>
+                                <input id="outletCity" type="text" maxlength="80" placeholder="Purwokerto Barat">
+                            </div>
+                            <div class="field">
+                                <label for="outletRegion">Provinsi (SEO Google)</label>
+                                <input id="outletRegion" type="text" maxlength="80" placeholder="Jawa Tengah">
                             </div>
                             <div class="field">
                                 <label for="outletWhatsapp">Nomor WhatsApp (format 62... atau 08...)</label>
@@ -515,8 +530,73 @@
                                     placeholder="https://facebook.com/...">
                             </div>
                         </div>
+
+                        <div class="settings-divider">
+                            <h4>Foto Profil Bulat &amp; Foto Banner Hero</h4>
+                            <p>Pilih foto dari galeri HP/komputer — otomatis dikonversi ke WebP dan diunggah langsung ke GitHub. Favicon browser tetap logo Rocket Chicken universal.</p>
+                        </div>
+
+                        <div class="media-upload-grid">
+                            <div class="media-card">
+                                <div class="media-card-head">
+                                    <div id="logoPreviewBox" class="media-preview-round">
+                                        <span>Profil</span>
+                                    </div>
+                                    <div style="min-width:0">
+                                        <strong style="display:block;font-size:13.5px">Foto Profil Bulat (Pojok Kiri Atas)</strong>
+                                        <small class="muted">Otomatis dipotong persegi 320×320 WebP.</small>
+                                    </div>
+                                </div>
+                                <div class="upload-inline-row">
+                                    <input id="outletLogoImage" type="text" maxlength="500" placeholder="img/logo.jpg">
+                                    <button id="uploadLogoBtn" class="btn btn-secondary btn-sm" type="button">Upload Foto</button>
+                                    <input id="uploadLogoFile" type="file" accept="image/*" class="sr-only">
+                                </div>
+                                <span id="uploadLogoStatus" class="upload-status"></span>
+                            </div>
+
+                            <div class="media-card">
+                                <div class="media-card-head" style="justify-content:space-between;align-items:baseline">
+                                    <strong style="font-size:13.5px">Foto Banner Hero (Halaman Utama)</strong>
+                                    <small class="muted">WebP maks 1280px</small>
+                                </div>
+                                <div id="heroPreviewBox" class="media-preview-hero">
+                                    <span>Pratinjau foto hero</span>
+                                </div>
+                                <div class="upload-inline-row">
+                                    <input id="outletHeroImage" type="text" maxlength="500" placeholder="img/hero.webp">
+                                    <button id="uploadHeroBtn" class="btn btn-secondary btn-sm" type="button">Upload Foto</button>
+                                    <input id="uploadHeroFile" type="file" accept="image/*" class="sr-only">
+                                </div>
+                                <span id="uploadHeroStatus" class="upload-status"></span>
+                            </div>
+                        </div>
+
+                        <div class="settings-divider">
+                            <h4>Teks Banner Hero (Halaman Utama)</h4>
+                            <p>Atur tulisan utama yang pertama kali dilihat pelanggan saat membuka website.</p>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="outletHeroEyebrow">Slogan / label atas hero</label>
+                                <input id="outletHeroEyebrow" type="text" maxlength="100"
+                                    placeholder="Pengin Makan Enakk? · KS Tubun">
+                            </div>
+                            <div class="field">
+                                <label for="outletHeroTitle">Judul utama hero (H1)</label>
+                                <input id="outletHeroTitle" type="text" maxlength="100"
+                                    placeholder="Menu & Harga Rocket Chicken">
+                            </div>
+                            <div class="field form-span">
+                                <label for="outletHeroSubtitle">Deskripsi singkat di bawah judul</label>
+                                <input id="outletHeroSubtitle" type="text" maxlength="260"
+                                    placeholder="Cek daftar menu dan harga terbaru Rocket Chicken...">
+                            </div>
+                        </div>
+
                         <div class="form-actions">
-                            <button class="btn btn-primary" type="submit">Simpan Info Gerai ke Draft</button>
+                            <button class="btn btn-primary" type="submit">Simpan Pengaturan Outlet ke Draft</button>
                         </div>
                     </form>
 
@@ -614,8 +694,13 @@
                         <div style="display:flex;flex-direction:column;gap:10px">
                             <div class="field">
                                 <label for="itemImageUrl">Path / URL gambar (opsional)</label>
-                                <input id="itemImageUrl" type="text" maxlength="500"
-                                    placeholder="img/nama-file.webp atau https://...">
+                                <div class="upload-inline-row">
+                                    <input id="itemImageUrl" type="text" maxlength="500"
+                                        placeholder="img/nama-file.webp atau https://...">
+                                    <button id="uploadProductImgBtn" class="btn btn-secondary btn-sm" type="button">Upload WebP</button>
+                                    <input id="uploadProductImgFile" type="file" accept="image/*" class="sr-only">
+                                </div>
+                                <span id="uploadProductImgStatus" class="upload-status"></span>
                             </div>
                             <div class="field">
                                 <label for="itemSearchTerms">Kata pencarian tambahan (opsional)</label>

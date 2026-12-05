@@ -25,14 +25,22 @@
     const DEFAULT_OUTLET = {
         name: 'ROCKET CHICKEN',
         branch: 'Outlet KS Tubun - Rejasari - Purwokerto',
+        short_branch: 'KS Tubun Purwokerto',
+        city: 'Purwokerto Barat',
+        region: 'Jawa Tengah',
         address: 'Jl. KS Tubun, Rejasari, Purwokerto Barat, Banyumas',
-        hours: 'Buka setiap hari',
+        hours: 'Buka setiap hari, jam 09.00 - 22.00 WIB',
         whatsapp: '6287716211819',
         whatsapp_message: 'Halo Rocket Chicken KS Tubun, saya ingin bertanya tentang menu dan harga.',
         maps_url: '',
         instagram_url: 'https://instagram.com/rckstubun',
         tiktok_url: '',
-        facebook_url: ''
+        facebook_url: '',
+        logo_image: 'img/logo.jpg',
+        hero_image: 'img/hero.webp',
+        hero_eyebrow: 'Pengin Makan Enakk? · KS Tubun',
+        hero_title: 'Menu & Harga Rocket Chicken',
+        hero_subtitle: 'Cek daftar menu dan harga terbaru Rocket Chicken outlet KS Tubun, lalu hubungi kami lewat WhatsApp atau kunjungi langsung outletnya.'
     };
 
     const DEFAULT_GH = {
@@ -410,16 +418,180 @@
         setView(VALID_VIEWS.includes(hash) ? hash : 'ringkasan', false);
     }
 
+    function slugifyFilename(text) {
+        return String(text || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 60);
+    }
+
+    function loadImageElementFromFile(file) {
+        return new Promise((resolve, reject) => {
+            const objUrl = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                URL.revokeObjectURL(objUrl);
+                resolve(img);
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(objUrl);
+                reject(new Error('File gambar tidak dapat dibaca.'));
+            };
+            img.src = objUrl;
+        });
+    }
+
+    async function convertImageFileToWebp(file, { width = 800, height = 600, cover = true, quality = 0.84 } = {}) {
+        if (!file || !file.type.startsWith('image/')) {
+            throw new Error('Pilih file gambar (JPG, PNG, atau WebP).');
+        }
+        let source;
+        let srcW;
+        let srcH;
+        let closeBitmap = false;
+        if (typeof createImageBitmap === 'function') {
+            try {
+                source = await createImageBitmap(file, { imageOrientation: 'from-image' });
+                srcW = source.width;
+                srcH = source.height;
+                closeBitmap = true;
+            } catch {
+                source = await loadImageElementFromFile(file);
+                srcW = source.naturalWidth;
+                srcH = source.naturalHeight;
+            }
+        } else {
+            source = await loadImageElementFromFile(file);
+            srcW = source.naturalWidth;
+            srcH = source.naturalHeight;
+        }
+
+        let targetW = width;
+        let targetH = height;
+        let sx = 0;
+        let sy = 0;
+        let sw = srcW;
+        let sh = srcH;
+
+        if (cover) {
+            const targetRatio = targetW / targetH;
+            const srcRatio = srcW / srcH;
+            if (srcRatio > targetRatio) {
+                sw = Math.round(srcH * targetRatio);
+                sx = Math.round((srcW - sw) / 2);
+            } else {
+                sh = Math.round(srcW / targetRatio);
+                sy = Math.round((srcH - sh) / 2);
+            }
+        } else {
+            const scale = Math.min(1, width / srcW, height / srcH);
+            targetW = Math.max(1, Math.round(srcW * scale));
+            targetH = Math.max(1, Math.round(srcH * scale));
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(source, sx, sy, sw, sh, 0, 0, targetW, targetH);
+        if (closeBitmap && typeof source.close === 'function') source.close();
+
+        const blob = await new Promise(resolve => {
+            canvas.toBlob(b => resolve(b), 'image/webp', quality);
+        });
+        if (!blob) {
+            throw new Error('Browser gagal mengonversi gambar ke WebP.');
+        }
+
+        const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(new Error('Gagal membaca hasil konversi WebP.'));
+            reader.readAsDataURL(blob);
+        });
+        const base64 = dataUrl.split(',')[1] || '';
+        return { base64, dataUrl, width: targetW, height: targetH, bytes: blob.size };
+    }
+
+    async function uploadImageToGithub(repoPath, base64, commitMessage) {
+        if (!authSession || authSession.mode !== 'github' || !authSession.token) {
+            throw new Error('Hubungkan GitHub Token terlebih dahulu.');
+        }
+        const { token, owner, repo, branch } = authSession;
+        const cleanPath = String(repoPath || '').replace(/^\/+/, '');
+        const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
+        const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+
+        let existingSha;
+        const getRes = await fetch(`${endpoint}?ref=${encodeURIComponent(branch)}`, {
+            headers: ghHeaders(token),
+            cache: 'no-store'
+        });
+        if (getRes.ok) {
+            const existing = await getRes.json();
+            existingSha = existing.sha;
+        } else if (getRes.status === 401 || getRes.status === 403) {
+            throw new Error('Token GitHub ditolak. Pastikan izin Contents: Read and write aktif.');
+        } else if (getRes.status !== 404) {
+            throw new Error(`Gagal mengecek file di GitHub (HTTP ${getRes.status}).`);
+        }
+
+        const body = {
+            message: commitMessage || `Upload ${cleanPath} via static admin`,
+            content: base64,
+            branch
+        };
+        if (existingSha) body.sha = existingSha;
+
+        const putRes = await fetch(endpoint, {
+            method: 'PUT',
+            headers: { ...ghHeaders(token), 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        if (!putRes.ok) {
+            let detail = `HTTP ${putRes.status}`;
+            try {
+                const errJson = await putRes.json();
+                if (errJson?.message) detail = errJson.message;
+            } catch {
+                // ignore
+            }
+            throw new Error(`Gagal mengunggah gambar ke GitHub: ${detail}`);
+        }
+        const result = await putRes.json();
+        return {
+            path: cleanPath,
+            shortSha: result?.commit?.sha ? result.commit.sha.slice(0, 7) : ''
+        };
+    }
+
+    const uploadedPreviewCache = new Map();
+
     function renderChrome() {
         const storeName = state.outlet.name || 'ROCKET CHICKEN';
         const branchName = state.outlet.branch || 'Outlet KS Tubun';
 
         $('loginOutletName').textContent = storeName;
-        $('loginOutletBranch').textContent = `${branchName} · Panel Statis JSON`;
+        $('loginOutletBranch').textContent = `${branchName} · Panel Admin GitHub`;
         $('sidebarStoreName').textContent = storeName;
         $('sidebarBranch').textContent = `ADMIN · ${branchName.split('-')[0].trim()}`;
         $('topbarStoreName').textContent = storeName;
         $('topbarBranchName').textContent = branchName;
+
+        const sidebarLogo = $('sidebarLogo');
+        const logoUrl = state.outlet.logo_image || 'img/logo.jpg';
+        if (sidebarLogo) {
+            const cachedPreview = uploadedPreviewCache.get(logoUrl);
+            const resolved = cachedPreview || safePreviewUrl(logoUrl) || 'img/logo.jpg';
+            if (sidebarLogo.getAttribute('src') !== resolved) {
+                sidebarLogo.src = resolved;
+            }
+        }
 
         $('navProductCount').textContent = String(state.menus.length);
         $('navCategoryCount').textContent = String(getAllCategories().length);
@@ -865,8 +1037,10 @@
 
     function updateImagePreview() {
         const box = $('imagePreviewBox');
+        if (!box) return;
         box.replaceChildren();
-        const url = safePreviewUrl($('itemImageUrl').value.trim());
+        const raw = $('itemImageUrl').value.trim();
+        const url = uploadedPreviewCache.get(raw) || safePreviewUrl(raw);
         if (!url) {
             const span = document.createElement('span');
             span.className = 'muted';
@@ -917,6 +1091,7 @@
             $('itemSearchTerms').value = '';
             $('itemActive').checked = true;
         }
+        setUploadStatus('uploadProductImgStatus', '', '');
         updateImagePreview();
         $('productModal').classList.remove('hidden');
         $('itemName').focus();
@@ -1136,12 +1311,85 @@
     }
 
     /* ===========================
-       SETTINGS VIEW
+       SETTINGS VIEW & MEDIA UPLOAD
        =========================== */
+    function renderMediaBox(boxId, rawValue, fallbackText) {
+        const box = $(boxId);
+        if (!box) return;
+        box.replaceChildren();
+        const raw = String(rawValue || '').trim();
+        const url = uploadedPreviewCache.get(raw) || safePreviewUrl(raw);
+        if (!url) {
+            const span = document.createElement('span');
+            span.textContent = fallbackText;
+            box.append(span);
+            return;
+        }
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = fallbackText;
+        img.onerror = () => {
+            box.replaceChildren();
+            const span = document.createElement('span');
+            span.textContent = 'Gagal muat';
+            box.append(span);
+        };
+        box.append(img);
+    }
+
+    function updateOutletMediaPreviews() {
+        renderMediaBox('logoPreviewBox', $('outletLogoImage')?.value, 'Profil');
+        renderMediaBox('heroPreviewBox', $('outletHeroImage')?.value, 'Pratinjau foto hero');
+    }
+
+    function setUploadStatus(elId, type, text) {
+        const el = $(elId);
+        if (!el) return;
+        el.className = `upload-status${type ? ` ${type}` : ''}`;
+        el.textContent = text || '';
+    }
+
+    async function handleMediaUpload({ file, repoPath, width, height, cover, quality, inputId, statusId, btnId, onSuccess }) {
+        if (!file) return;
+        const btn = $(btnId);
+        const oldLabel = btn ? btn.textContent : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Mengunggah...';
+        }
+        setUploadStatus(statusId, '', 'Mengonversi gambar ke WebP...');
+        try {
+            const converted = await convertImageFileToWebp(file, { width, height, cover, quality });
+            const kb = Math.max(1, Math.round(converted.bytes / 1024));
+            setUploadStatus(statusId, '', `Mengunggah ${repoPath} (${converted.width}×${converted.height}, ${kb} KB) ke GitHub...`);
+            const uploaded = await uploadImageToGithub(
+                repoPath,
+                converted.base64,
+                `Upload ${repoPath} via static admin`
+            );
+            const versionedPath = `${uploaded.path}?v=${Date.now()}`;
+            uploadedPreviewCache.set(versionedPath, converted.dataUrl);
+            if ($(inputId)) $(inputId).value = versionedPath;
+            setUploadStatus(statusId, 'ok', `Terunggah ke GitHub (${kb} KB · ${uploaded.shortSha || 'ok'}). Klik Simpan & Terbitkan agar aktif di katalog.`);
+            if (typeof onSuccess === 'function') onSuccess(versionedPath, converted);
+        } catch (error) {
+            setUploadStatus(statusId, 'err', error.message || 'Gagal mengunggah gambar.');
+            showNotice('error', error.message || 'Gagal mengunggah gambar.');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = oldLabel;
+            }
+        }
+    }
+
     function fillOutletForm() {
         const o = state.outlet;
         $('outletName').value = o.name || '';
         $('outletBranch').value = o.branch || '';
+        if ($('outletShortBranch')) $('outletShortBranch').value = o.short_branch || '';
+        if ($('outletCity')) $('outletCity').value = o.city || '';
+        if ($('outletRegion')) $('outletRegion').value = o.region || '';
         $('outletAddress').value = o.address || '';
         $('outletHours').value = o.hours || '';
         $('outletWhatsapp').value = o.whatsapp || '';
@@ -1150,6 +1398,12 @@
         $('outletInstagram').value = o.instagram_url || '';
         $('outletTiktok').value = o.tiktok_url || '';
         $('outletFacebook').value = o.facebook_url || '';
+        if ($('outletLogoImage')) $('outletLogoImage').value = o.logo_image || 'img/logo.jpg';
+        if ($('outletHeroImage')) $('outletHeroImage').value = o.hero_image || 'img/hero.webp';
+        if ($('outletHeroEyebrow')) $('outletHeroEyebrow').value = o.hero_eyebrow || '';
+        if ($('outletHeroTitle')) $('outletHeroTitle').value = o.hero_title || '';
+        if ($('outletHeroSubtitle')) $('outletHeroSubtitle').value = o.hero_subtitle || '';
+        updateOutletMediaPreviews();
     }
 
     function handleOutletSubmit(event) {
@@ -1164,6 +1418,13 @@
                 throw new Error(`${label} harus berupa URL lengkap diawali https://`);
             }
         };
+        const validateImagePath = (val, label) => {
+            if (!val) return '';
+            if (!safePreviewUrl(val)) {
+                throw new Error(`${label} tidak valid. Gunakan path relatif (img/...) atau URL https://...`);
+            }
+            return val;
+        };
 
         try {
             const wa = normalizeWhatsapp($('outletWhatsapp').value);
@@ -1173,6 +1434,9 @@
             state.outlet = {
                 name: $('outletName').value.trim() || 'ROCKET CHICKEN',
                 branch: $('outletBranch').value.trim(),
+                short_branch: ($('outletShortBranch')?.value || '').trim(),
+                city: ($('outletCity')?.value || '').trim(),
+                region: ($('outletRegion')?.value || '').trim(),
                 address: $('outletAddress').value.trim(),
                 hours: $('outletHours').value.trim(),
                 whatsapp: wa,
@@ -1180,7 +1444,12 @@
                 maps_url: validateUrl($('outletMaps').value.trim(), 'Link Google Maps'),
                 instagram_url: validateUrl($('outletInstagram').value.trim(), 'Link Instagram'),
                 tiktok_url: validateUrl($('outletTiktok').value.trim(), 'Link TikTok'),
-                facebook_url: validateUrl($('outletFacebook').value.trim(), 'Link Facebook')
+                facebook_url: validateUrl($('outletFacebook').value.trim(), 'Link Facebook'),
+                logo_image: validateImagePath(($('outletLogoImage')?.value || '').trim(), 'Foto profil bulat') || 'img/logo.jpg',
+                hero_image: validateImagePath(($('outletHeroImage')?.value || '').trim(), 'Foto banner hero') || 'img/hero.webp',
+                hero_eyebrow: ($('outletHeroEyebrow')?.value || '').trim(),
+                hero_title: ($('outletHeroTitle')?.value || '').trim(),
+                hero_subtitle: ($('outletHeroSubtitle')?.value || '').trim()
             };
         } catch (error) {
             showNotice('error', error.message);
@@ -1189,7 +1458,7 @@
 
         fillOutletForm();
         persistDraft(true);
-        showNotice('success', 'Info gerai & tombol kontak disimpan ke draft.');
+        showNotice('success', 'Pengaturan outlet, foto & teks hero disimpan ke draft. Klik "Terbitkan ke GitHub" untuk mempublikasikan.');
     }
 
     /* ===========================
@@ -1386,6 +1655,25 @@
     // Product modal
     $('productForm')?.addEventListener('submit', handleProductSubmit);
     $('itemImageUrl')?.addEventListener('input', updateImagePreview);
+    $('uploadProductImgBtn')?.addEventListener('click', () => $('uploadProductImgFile')?.click());
+    $('uploadProductImgFile')?.addEventListener('change', async event => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (!file) return;
+        const slug = slugifyFilename($('itemName')?.value) || `menu-${Date.now()}`;
+        await handleMediaUpload({
+            file,
+            repoPath: `img/${slug}.webp`,
+            width: 800,
+            height: 600,
+            cover: true,
+            quality: 0.84,
+            inputId: 'itemImageUrl',
+            statusId: 'uploadProductImgStatus',
+            btnId: 'uploadProductImgBtn',
+            onSuccess: () => updateImagePreview()
+        });
+    });
     $('itemSortOrder')?.addEventListener('input', () => {
         sortOrderManuallyEdited = true;
     });
@@ -1416,6 +1704,54 @@
 
     // Settings
     $('outletForm')?.addEventListener('submit', handleOutletSubmit);
+    $('outletLogoImage')?.addEventListener('input', updateOutletMediaPreviews);
+    $('outletHeroImage')?.addEventListener('input', updateOutletMediaPreviews);
+
+    $('uploadLogoBtn')?.addEventListener('click', () => $('uploadLogoFile')?.click());
+    $('uploadLogoFile')?.addEventListener('change', async event => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (!file) return;
+        await handleMediaUpload({
+            file,
+            repoPath: 'img/logo.webp',
+            width: 320,
+            height: 320,
+            cover: true,
+            quality: 0.86,
+            inputId: 'outletLogoImage',
+            statusId: 'uploadLogoStatus',
+            btnId: 'uploadLogoBtn',
+            onSuccess: versionedPath => {
+                state.outlet.logo_image = versionedPath;
+                updateOutletMediaPreviews();
+                persistDraft(true);
+            }
+        });
+    });
+
+    $('uploadHeroBtn')?.addEventListener('click', () => $('uploadHeroFile')?.click());
+    $('uploadHeroFile')?.addEventListener('change', async event => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (!file) return;
+        await handleMediaUpload({
+            file,
+            repoPath: 'img/hero.webp',
+            width: 1280,
+            height: 800,
+            cover: false,
+            quality: 0.84,
+            inputId: 'outletHeroImage',
+            statusId: 'uploadHeroStatus',
+            btnId: 'uploadHeroBtn',
+            onSuccess: versionedPath => {
+                state.outlet.hero_image = versionedPath;
+                updateOutletMediaPreviews();
+                persistDraft(true);
+            }
+        });
+    });
 
     $('settingsGithubForm')?.addEventListener('submit', async event => {
         event.preventDefault();

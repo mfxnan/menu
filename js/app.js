@@ -102,17 +102,49 @@ function applyOutletInfo(outlet) {
 
     const name = String(outlet.name || 'ROCKET CHICKEN').trim();
     const branch = String(outlet.branch || 'Outlet KS Tubun - Rejasari - Purwokerto').trim();
+    const shortBranch = String(outlet.short_branch || branch.split('-')[0] || '').trim();
     document.getElementById('outletName').textContent = name;
     document.getElementById('outletBranch').textContent = branch;
     document.getElementById('footerOutlet').textContent = `${name} · ${branch}`;
+
+    const logoSrc = safeImageUrl(outlet.logo_image || '');
+    const brandLogo = document.getElementById('brandLogo');
+    if (brandLogo && logoSrc) {
+        brandLogo.src = logoSrc;
+    }
+
+    const heroSrc = safeImageUrl(outlet.hero_image || '');
+    const heroImg = document.getElementById('heroImage');
+    if (heroImg && heroSrc) {
+        heroImg.src = heroSrc;
+        heroImg.alt = `Produk ${name}`;
+    }
+
+    const heroEyebrow = document.getElementById('heroEyebrow');
+    if (heroEyebrow && outlet.hero_eyebrow) {
+        heroEyebrow.textContent = String(outlet.hero_eyebrow).trim();
+    }
+    const heroTitle = document.getElementById('heroTitle');
+    if (heroTitle && outlet.hero_title) {
+        heroTitle.textContent = String(outlet.hero_title).trim();
+    }
+    const heroSubtitle = document.getElementById('heroSubtitle');
+    if (heroSubtitle && outlet.hero_subtitle) {
+        heroSubtitle.textContent = String(outlet.hero_subtitle).trim();
+    }
+
+    const contactSub = document.getElementById('contactSubtitle');
+    if (contactSub && shortBranch) {
+        contactSub.textContent = `Hubungi ${name} ${shortBranch} lewat WhatsApp, ikuti media sosial kami, atau buka petunjuk arah di Google Maps.`;
+    }
 
     const rawDigits = String(outlet.whatsapp || '').replace(/\D/g, '');
     const phone = rawDigits.startsWith('0')
         ? `62${rawDigits.slice(1)}`
         : (rawDigits.startsWith('8') ? `62${rawDigits}` : rawDigits);
     outletPhone = phone;
-    outletLabel = branch ? `${name} (${branch.split('-')[0].trim()})` : name;
-    const waText = String(outlet.whatsapp_message || 'Halo Rocket Chicken KS Tubun, saya ingin bertanya tentang menu dan harga.').trim();
+    outletLabel = shortBranch ? `${name} (${shortBranch})` : name;
+    const waText = String(outlet.whatsapp_message || `Halo ${name} ${shortBranch}, saya ingin bertanya tentang menu dan harga.`).trim();
     const waHref = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(waText)}` : '';
 
     const mapsHref = safeExternalUrl(outlet.maps_url);
