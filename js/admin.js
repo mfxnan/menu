@@ -1335,23 +1335,23 @@
         }
     });
 
-    $('logoutBtn').addEventListener('click', () => exitWorkspace());
-    $('noticeCloseBtn').addEventListener('click', hideNotice);
-    $('publishGithubBtn').addEventListener('click', publishToGithub);
+    $('logoutBtn')?.addEventListener('click', () => exitWorkspace());
+    $('noticeCloseBtn')?.addEventListener('click', hideNotice);
+    $('publishGithubBtn')?.addEventListener('click', publishToGithub);
 
-    $('reloadLiveBtn').addEventListener('click', () => {
+    $('reloadLiveBtn')?.addEventListener('click', () => {
         if (dirtyCount > 0 && !confirm('Buang semua perubahan draft yang belum diterbitkan dan muat ulang data dari situs?')) return;
         loadFromSite(true);
     });
 
-    $('quickAddProductBtn').addEventListener('click', () => {
+    $('quickAddProductBtn')?.addEventListener('click', () => {
         setView('produk');
         openProductModal(null);
     });
-    $('addProductBtn').addEventListener('click', () => openProductModal(null));
-    $('connectGithubFromDashBtn').addEventListener('click', () => {
+    $('addProductBtn')?.addEventListener('click', () => openProductModal(null));
+    $('connectGithubFromDashBtn')?.addEventListener('click', () => {
         setView('pengaturan');
-        $('setGhToken').focus();
+        $('setGhToken')?.focus();
     });
 
     document.querySelectorAll('.shortcut-btn[data-goto]').forEach(btn => {
@@ -1361,44 +1361,44 @@
     window.addEventListener('hashchange', syncViewFromHash);
 
     // Product filters & bulk
-    $('filterSearch').addEventListener('input', renderProducts);
-    $('categoryFilter').addEventListener('change', renderProducts);
-    $('statusFilter').addEventListener('change', renderProducts);
+    $('filterSearch')?.addEventListener('input', renderProducts);
+    $('categoryFilter')?.addEventListener('change', renderProducts);
+    $('statusFilter')?.addEventListener('change', renderProducts);
 
-    $('headerCheckAll').addEventListener('change', event => {
+    $('headerCheckAll')?.addEventListener('change', event => {
         const visible = getFilteredProducts();
         if (event.target.checked) visible.forEach(item => selectedIds.add(item.id));
         else visible.forEach(item => selectedIds.delete(item.id));
         renderProducts();
     });
-    $('bulkSelectAllBtn').addEventListener('click', () => {
+    $('bulkSelectAllBtn')?.addEventListener('click', () => {
         getFilteredProducts().forEach(item => selectedIds.add(item.id));
         renderProducts();
     });
-    $('bulkClearBtn').addEventListener('click', () => {
+    $('bulkClearBtn')?.addEventListener('click', () => {
         selectedIds.clear();
         renderProducts();
     });
-    $('bulkActivateBtn').addEventListener('click', () => runBulkAction('activate'));
-    $('bulkDeactivateBtn').addEventListener('click', () => runBulkAction('deactivate'));
-    $('bulkDeleteBtn').addEventListener('click', () => runBulkAction('delete'));
+    $('bulkActivateBtn')?.addEventListener('click', () => runBulkAction('activate'));
+    $('bulkDeactivateBtn')?.addEventListener('click', () => runBulkAction('deactivate'));
+    $('bulkDeleteBtn')?.addEventListener('click', () => runBulkAction('delete'));
 
     // Product modal
-    $('productForm').addEventListener('submit', handleProductSubmit);
-    $('itemImageUrl').addEventListener('input', updateImagePreview);
-    $('itemSortOrder').addEventListener('input', () => {
+    $('productForm')?.addEventListener('submit', handleProductSubmit);
+    $('itemImageUrl')?.addEventListener('input', updateImagePreview);
+    $('itemSortOrder')?.addEventListener('input', () => {
         sortOrderManuallyEdited = true;
     });
-    $('itemCategory').addEventListener('input', () => {
+    $('itemCategory')?.addEventListener('input', () => {
         if (!$('itemId').value && !sortOrderManuallyEdited) {
             $('itemSortOrder').value = String(getNextSortOrder($('itemCategory').value.trim()));
         }
     });
-    $('closeProductModalBtn').addEventListener('click', closeProductModal);
-    $('cancelProductModalBtn').addEventListener('click', closeProductModal);
+    $('closeProductModalBtn')?.addEventListener('click', closeProductModal);
+    $('cancelProductModalBtn')?.addEventListener('click', closeProductModal);
 
     // Categories
-    $('addCategoryForm').addEventListener('submit', event => {
+    $('addCategoryForm')?.addEventListener('submit', event => {
         event.preventDefault();
         const name = $('newCategoryInput').value.trim();
         if (!name) return;
@@ -1415,9 +1415,9 @@
     });
 
     // Settings
-    $('outletForm').addEventListener('submit', handleOutletSubmit);
+    $('outletForm')?.addEventListener('submit', handleOutletSubmit);
 
-    $('settingsGithubForm').addEventListener('submit', async event => {
+    $('settingsGithubForm')?.addEventListener('submit', async event => {
         event.preventDefault();
         const btn = $('saveGithubSettingsBtn');
         const oldText = btn.textContent;
@@ -1450,7 +1450,7 @@
         }
     });
 
-    $('disconnectGithubBtn').addEventListener('click', () => {
+    $('disconnectGithubBtn')?.addEventListener('click', () => {
         const promptText = dirtyCount > 0
             ? `Hapus token GitHub dari browser ini dan keluar? (${dirtyCount} perubahan draft belum terbit tetap aman tersimpan di browser ini.)`
             : 'Hapus token GitHub dari browser ini dan keluar ke halaman login?';
