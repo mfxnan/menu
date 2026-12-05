@@ -33,6 +33,7 @@ const modalCategory = document.getElementById('modalCategory');
 const modalTitle = document.getElementById('modalTitle');
 const modalDescription = document.getElementById('modalDescription');
 const modalPrice = document.getElementById('modalPrice');
+const modalShareBtn = document.getElementById('modalShareBtn');
 const modalWaBtn = document.getElementById('modalWaBtn');
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 
@@ -43,6 +44,8 @@ let categoryCarousel = null;
 let outletPhone = '';
 let outletLabel = 'Rocket Chicken KS Tubun';
 let lastFocusedCard = null;
+let currentModalItem = null;
+let initialDeepLinkHandled = false;
 let toastTimeout;
 
 function showToast(message) {
@@ -400,9 +403,97 @@ function renderMenu() {
     });
 }
 
-function openMenuModal(item, triggerEl = null) {
+function slugifyMenu(value) {
+    return String(value || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+}
+
+function getMenuShareUrl(item) {
+    const slug = slugifyMenu(item?.name) || String(item?.id || '').trim();
+    const url = new URL(`${window.location.origin}/`);
+    if (slug) url.searchParams.set('menu', slug);
+    return url.toString();
+}
+
+function updateMenuUrlParam(item) {
+    try {
+        const url = new URL(window.location.href);
+        if (item) {
+            const slug = slugifyMenu(item.name) || String(item.id || '').trim();
+            if (slug) url.searchParams.set('menu', slug);
+        } else {
+            if (!url.searchParams.has('menu')) return;
+            url.searchParams.delete('menu');
+        }
+        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+        // Ignore history API restrictions
+    }
+}
+
+async function copyTextToClipboard(text) {
+    if (navigator.clipboard?.writeText) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch {
+            // Fall through to execCommand fallback
+        }
+    }
+    try {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.append(helper);
+        helper.select();
+        const ok = document.execCommand('copy');
+        helper.remove();
+        return ok;
+    } catch {
+        return false;
+    }
+}
+
+async function shareCurrentMenu() {
+    if (!currentModalItem) return;
+    const item = currentModalItem;
+    const shareUrl = getMenuShareUrl(item);
+    const priceText = rupiah.format(item.price);
+    const shareTitle = `${item.name} (${priceText}) — ${outletLabel}`;
+    const shareText = `Cek menu ${item.name} (${priceText}) di ${outletLabel}:`;
+
+    if (typeof navigator.share === 'function') {
+        try {
+            await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+            return;
+        } catch (err) {
+            if (err?.name === 'AbortError') return;
+        }
+    }
+
+    const copied = await copyTextToClipboard(shareUrl);
+    showToast(copied ? 'Link menu disalin! Siap dibagikan.' : `Salin link ini: ${shareUrl}`);
+}
+
+function findMenuByParam(menuParam) {
+    const cleanParam = String(menuParam || '').trim();
+    if (!cleanParam) return null;
+    const targetSlug = slugifyMenu(cleanParam);
+    return menuItems.find(item => (
+        item.id === cleanParam || (targetSlug && slugifyMenu(item.name) === targetSlug)
+    )) || null;
+}
+
+function openMenuModal(item, triggerEl = null, { updateUrl = true } = {}) {
     if (!menuModal || !item) return;
     lastFocusedCard = triggerEl;
+    currentModalItem = item;
 
     modalPhoto.replaceChildren();
     if (item.image_url) {
@@ -433,6 +524,8 @@ function openMenuModal(item, triggerEl = null) {
         modalWaBtn.classList.add('hidden');
     }
 
+    if (updateUrl) updateMenuUrlParam(item);
+
     menuModal.classList.remove('hidden');
     menuModal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
@@ -444,6 +537,8 @@ function closeMenuModal() {
     menuModal.classList.add('hidden');
     menuModal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('modal-open');
+    currentModalItem = null;
+    updateMenuUrlParam(null);
     if (lastFocusedCard && document.contains(lastFocusedCard)) {
         lastFocusedCard.focus();
     }
@@ -503,9 +598,30 @@ async function loadMenu() {
     }
 
     menuItems = rawList.map(normalizeMenuItem).filter(Boolean);
+
+    let deepLinkParam = '';
+    let deepLinkItem = null;
+    if (!initialDeepLinkHandled) {
+        initialDeepLinkHandled = true;
+        deepLinkParam = String(new URLSearchParams(window.location.search).get('menu') || '').trim();
+        if (deepLinkParam) {
+            deepLinkItem = findMenuByParam(deepLinkParam);
+            if (deepLinkItem?.category) {
+                activeCategory = deepLinkItem.category;
+            }
+        }
+    }
+
     renderCategories();
     renderMenu();
     updatePriceLinkSummary();
+
+    if (deepLinkItem) {
+        openMenuModal(deepLinkItem, null, { updateUrl: true });
+    } else if (deepLinkParam) {
+        updateMenuUrlParam(null);
+        showToast('Menu yang dicari sudah tidak tersedia.');
+    }
 }
 
 searchInput.addEventListener('input', renderMenu);
@@ -516,6 +632,7 @@ clearSearchBtn.addEventListener('click', () => {
 });
 document.getElementById('refreshMenu').addEventListener('click', loadMenu);
 
+modalShareBtn?.addEventListener('click', shareCurrentMenu);
 modalCloseBtn?.addEventListener('click', closeMenuModal);
 menuModal?.addEventListener('click', event => {
     if (event.target === menuModal) closeMenuModal();

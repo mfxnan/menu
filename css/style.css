@@ -728,6 +728,17 @@ body.modal-open { overflow: hidden; }
     font: 700 22px/1 var(--body);
     color: var(--ink);
 }
+.modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.share-btn svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+}
 
 .skeleton {
     grid-column: 1 / -1;
@@ -785,7 +796,9 @@ body.modal-open { overflow: hidden; }
     .menu-detail-hint { font-size: 10px; }
     .modal-body { padding: 15px 16px 16px; }
     .modal-body h3 { font-size: 24px; }
-    .modal-footer .button { width: 100%; }
+    .modal-actions { width: 100%; }
+    .modal-actions .wa-btn { flex: 1 1 auto; }
+    .modal-actions .share-btn { flex: 0 0 auto; }
     .back-to-top { right: 14px; bottom: 16px; width: 42px; height: 42px; }
     .contact-band { padding: 20px; }
     .contact-actions { width: 100%; }
