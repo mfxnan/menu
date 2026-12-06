@@ -88,11 +88,20 @@ function loadAndGroupMenu() {
     const categoryOrder = Array.isArray(raw.category_order)
         ? raw.category_order.map(c => String(c).trim()).filter(Boolean)
         : [];
+    const disabledCategories = new Set(
+        (Array.isArray(raw.disabled_categories) ? raw.disabled_categories : [])
+            .map(c => String(c || '').trim().toLowerCase())
+            .filter(Boolean)
+    );
     const activeMenus = (Array.isArray(raw.menus) ? raw.menus : [])
-        .filter(item => item && item.active !== false && String(item.name || '').trim())
+        .filter(item => {
+            if (!item || item.active === false || !String(item.name || '').trim()) return false;
+            const cat = String(item.display_category || item.category || 'Lainnya').trim() || 'Lainnya';
+            return !disabledCategories.has(cat.toLowerCase());
+        })
         .map(item => ({
             name: String(item.name).trim(),
-            category: String(item.category || 'Lainnya').trim() || 'Lainnya',
+            category: String(item.display_category || item.category || 'Lainnya').trim() || 'Lainnya',
             description: String(item.description || '').trim(),
             price: Number(item.price) || 0,
             image_url: String(item.image_url || '').trim(),

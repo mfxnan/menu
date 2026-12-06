@@ -243,11 +243,21 @@ async function initPricePage() {
             }
         }
 
+        const disabledCategories = new Set(
+            (!Array.isArray(payload) && Array.isArray(payload?.disabled_categories) ? payload.disabled_categories : [])
+                .map(c => String(c || '').trim().toLowerCase())
+                .filter(Boolean)
+        );
+
         allItems = rawMenus
-            .filter(item => item && item.active !== false && String(item.name || '').trim())
+            .filter(item => {
+                if (!item || item.active === false || !String(item.name || '').trim()) return false;
+                const cat = String(item.display_category || item.category || 'Lainnya').trim() || 'Lainnya';
+                return !disabledCategories.has(cat.toLowerCase());
+            })
             .map(item => ({
                 name: String(item.name).trim(),
-                category: String(item.category || 'Lainnya').trim() || 'Lainnya',
+                category: String(item.display_category || item.category || 'Lainnya').trim() || 'Lainnya',
                 description: String(item.description || '').trim(),
                 price: Number(item.price) || 0,
                 search_terms: String(item.search_terms || '').trim(),

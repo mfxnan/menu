@@ -980,13 +980,26 @@ tbody tr.selected-row { background: #fef7f6; }
     border-radius: var(--radius-md);
 }
 .category-row:hover { border-color: var(--line-strong); }
+.category-row.is-disabled {
+    background: var(--paper-soft);
+    border-style: dashed;
+}
+.category-row.is-disabled .category-info strong {
+    color: var(--muted);
+}
 .category-order-btns {
     display: flex;
     align-items: center;
     gap: 4px;
 }
+.category-title-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
 .category-info strong {
-    display: block;
+    display: inline-block;
     font-size: 14px;
 }
 .category-info small {
@@ -994,6 +1007,11 @@ tbody tr.selected-row { background: #fef7f6; }
     font-size: 12px;
     color: var(--muted);
     margin-top: 2px;
+}
+.cat-badge.is-disabled {
+    background: #efeeea;
+    color: var(--muted);
+    border-style: dashed;
 }
 
 /* Settings form grid */

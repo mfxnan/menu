@@ -57,6 +57,7 @@
         updated_at: new Date().toISOString(),
         outlet: { ...DEFAULT_OUTLET },
         category_order: [...DEFAULT_CATEGORY_ORDER],
+        disabled_categories: [],
         menus: []
     };
 
@@ -156,6 +157,7 @@
                 updated_at: new Date().toISOString(),
                 outlet: { ...state.outlet },
                 category_order: [...state.category_order],
+                disabled_categories: [...(state.disabled_categories || [])],
                 menus: payload.map(normalizeItem).filter(x => x.name)
             };
         }
@@ -165,6 +167,9 @@
             category_order: Array.isArray(payload?.category_order) && payload.category_order.length
                 ? [...new Set(payload.category_order.map(c => String(c).trim()).filter(Boolean))]
                 : [...DEFAULT_CATEGORY_ORDER],
+            disabled_categories: Array.isArray(payload?.disabled_categories)
+                ? [...new Set(payload.disabled_categories.map(c => String(c).trim()).filter(Boolean))]
+                : [],
             menus: Array.isArray(payload?.menus)
                 ? payload.menus.map(normalizeItem).filter(x => x.name)
                 : []
@@ -174,6 +179,12 @@
     function getAllCategories() {
         const set = new Set([...state.category_order, ...state.menus.map(m => m.category).filter(Boolean)]);
         return [...set];
+    }
+
+    function isCategoryDisabled(category) {
+        const target = String(category || '').trim().toLowerCase();
+        if (!target) return false;
+        return (state.disabled_categories || []).some(c => String(c || '').trim().toLowerCase() === target);
     }
 
     /* ===========================
@@ -642,13 +653,16 @@
     }
 
     function renderSummary() {
-        const activeCount = state.menus.filter(m => m.active).length;
-        const inactiveCount = state.menus.length - activeCount;
         const categories = getAllCategories();
+        const activeCategories = categories.filter(c => !isCategoryDisabled(c)).length;
+        const activeCount = state.menus.filter(m => m.active && !isCategoryDisabled(m.category)).length;
+        const inactiveCount = state.menus.length - activeCount;
 
         $('statActive').textContent = String(activeCount);
         $('statInactive').textContent = String(inactiveCount);
-        $('statCategories').textContent = String(categories.length);
+        $('statCategories').textContent = activeCategories < categories.length
+            ? `${activeCategories}/${categories.length}`
+            : String(categories.length);
         $('statDraft').textContent = String(dirtyCount);
         $('statSyncMode').textContent = authSession
             ? `GitHub: ${authSession.owner}/${authSession.repo}`
@@ -891,8 +905,12 @@
             // Category
             const tdCat = document.createElement('td');
             const badge = document.createElement('span');
-            badge.className = 'cat-badge';
-            badge.textContent = item.category;
+            const catDisabled = isCategoryDisabled(item.category);
+            badge.className = `cat-badge${catDisabled ? ' is-disabled' : ''}`;
+            badge.textContent = catDisabled ? `${item.category} (nonaktif)` : item.category;
+            if (catDisabled) {
+                badge.title = 'Kategori ini sedang dinonaktifkan (disembunyikan dari katalog publik)';
+            }
             tdCat.append(badge);
 
             // Inline price
@@ -1212,9 +1230,10 @@
         categories.forEach((cat, idx) => {
             const itemsInCat = state.menus.filter(m => m.category === cat);
             const activeInCat = itemsInCat.filter(m => m.active).length;
+            const disabled = isCategoryDisabled(cat);
 
             const row = document.createElement('div');
-            row.className = 'category-row';
+            row.className = `category-row${disabled ? ' is-disabled' : ''}`;
 
             // Up/down arrows
             const orderBtns = document.createElement('div');
@@ -1241,11 +1260,17 @@
             // Info
             const info = document.createElement('div');
             info.className = 'category-info';
+            const titleLine = document.createElement('div');
+            titleLine.className = 'category-title-line';
             const title = document.createElement('strong');
             title.textContent = `${idx + 1}. ${cat}`;
+            const statusPill = document.createElement('span');
+            statusPill.className = `status-pill ${disabled ? 'inactive' : 'active'}`;
+            statusPill.textContent = disabled ? 'Nonaktif' : 'Aktif';
+            titleLine.append(title, statusPill);
             const sub = document.createElement('small');
-            sub.textContent = `${itemsInCat.length} produk (${activeInCat} aktif)`;
-            info.append(title, sub);
+            sub.textContent = `${itemsInCat.length} produk (${activeInCat} aktif)${disabled ? ' · Disembunyikan dari katalog' : ''}`;
+            info.append(titleLine, sub);
 
             // Actions
             const actions = document.createElement('div');
@@ -1263,6 +1288,12 @@
                 setView('produk');
             });
 
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = 'btn btn-secondary btn-sm';
+            toggleBtn.textContent = disabled ? 'Aktifkan' : 'Nonaktifkan';
+            toggleBtn.addEventListener('click', () => toggleCategoryActive(cat));
+
             const renameBtn = document.createElement('button');
             renameBtn.type = 'button';
             renameBtn.className = 'btn btn-secondary btn-sm';
@@ -1277,10 +1308,34 @@
             delBtn.title = itemsInCat.length > 0 ? 'Pindahkan atau hapus semua produk di kategori ini terlebih dahulu' : 'Hapus kategori kosong';
             delBtn.addEventListener('click', () => deleteCategory(cat));
 
-            actions.append(viewBtn, renameBtn, delBtn);
+            actions.append(viewBtn, toggleBtn, renameBtn, delBtn);
             row.append(orderBtns, info, actions);
             container.append(row);
         });
+    }
+
+    function toggleCategoryActive(name) {
+        const target = String(name || '').trim();
+        if (!target) return;
+        const lower = target.toLowerCase();
+        const currentlyDisabled = isCategoryDisabled(target);
+        const list = Array.isArray(state.disabled_categories) ? state.disabled_categories : [];
+
+        if (currentlyDisabled) {
+            state.disabled_categories = list.filter(c => String(c || '').trim().toLowerCase() !== lower);
+        } else {
+            state.disabled_categories = [...list.filter(c => String(c || '').trim().toLowerCase() !== lower), target];
+        }
+
+        persistDraft(true);
+        renderProducts();
+        renderCategories();
+        showNotice(
+            'success',
+            currentlyDisabled
+                ? `Kategori "${target}" diaktifkan kembali di draft.`
+                : `Kategori "${target}" dinonaktifkan di draft (disembunyikan dari katalog publik, status tiap produk tetap terjaga).`
+        );
     }
 
     function moveCategory(index, delta) {
@@ -1305,7 +1360,13 @@
             return;
         }
         const now = new Date().toISOString();
+        const oldLower = oldName.toLowerCase();
         state.category_order = state.category_order.map(c => (c === oldName ? clean : c));
+        if (Array.isArray(state.disabled_categories)) {
+            state.disabled_categories = state.disabled_categories.map(c => (
+                String(c || '').trim().toLowerCase() === oldLower ? clean : c
+            ));
+        }
         state.menus.forEach(m => {
             if (m.category === oldName) {
                 m.category = clean;
@@ -1325,7 +1386,11 @@
             showNotice('error', `Kategori "${name}" masih dipakai oleh ${count} produk.`);
             return;
         }
+        const targetLower = String(name || '').trim().toLowerCase();
         state.category_order = state.category_order.filter(c => c !== name);
+        if (Array.isArray(state.disabled_categories)) {
+            state.disabled_categories = state.disabled_categories.filter(c => String(c || '').trim().toLowerCase() !== targetLower);
+        }
         persistDraft(true);
         refreshCategoryControls();
         renderCategories();

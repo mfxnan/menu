@@ -54,12 +54,19 @@ async function applyMenuOgTags(html, menuParam, url, env) {
     if (!dataRes.ok) return html;
     const payload = await dataRes.json();
     const menus = Array.isArray(payload?.menus) ? payload.menus : [];
+    const disabledCategories = new Set(
+        (Array.isArray(payload?.disabled_categories) ? payload.disabled_categories : [])
+            .map(c => String(c || '').trim().toLowerCase())
+            .filter(Boolean)
+    );
     const targetSlug = slugifyMenu(cleanParam);
 
     const item = menus.find(m => {
         if (!m) return false;
         const active = m.active !== undefined ? Boolean(m.active) : Boolean(m.is_available !== false);
         if (!active) return false;
+        const cat = String(m.display_category || m.category || 'Lainnya').trim().toLowerCase();
+        if (disabledCategories.has(cat)) return false;
         return String(m.id || '') === cleanParam || (targetSlug && slugifyMenu(m.name) === targetSlug);
     });
     if (!item) return html;

@@ -39,6 +39,7 @@ const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'ID
 
 let menuItems = [];
 let categoryOrder = [...DEFAULT_CATEGORY_ORDER];
+let disabledCategories = new Set();
 let activeCategory = '';
 let categoryCarousel = null;
 let outletPhone = '';
@@ -188,6 +189,7 @@ function normalizeMenuItem(item) {
     const active = item.active !== undefined ? Boolean(item.active) : Boolean(item.is_available !== false);
     if (!active) return null;
     const category = String(item.display_category || item.category || 'Lainnya').trim() || 'Lainnya';
+    if (disabledCategories.has(category.toLowerCase())) return null;
     return {
         id: String(item.id || ''),
         name: String(item.name || '').trim(),
@@ -587,6 +589,11 @@ async function loadMenu() {
     }
 
     const rawList = Array.isArray(payload) ? payload : (Array.isArray(payload?.menus) ? payload.menus : []);
+    disabledCategories = new Set(
+        (!Array.isArray(payload) && Array.isArray(payload?.disabled_categories) ? payload.disabled_categories : [])
+            .map(c => String(c || '').trim().toLowerCase())
+            .filter(Boolean)
+    );
     if (!Array.isArray(payload)) {
         if (Array.isArray(payload?.category_order) && payload.category_order.length) {
             categoryOrder = payload.category_order.map(c => String(c).trim()).filter(Boolean);
