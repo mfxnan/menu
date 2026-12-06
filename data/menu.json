@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T02:21:47.091Z",
+  "updated_at": "2026-12-06T02:23:54.794Z",
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
@@ -21,7 +21,6 @@
     "hero_subtitle": "Cek daftar menu dan harga terbaru Rocket Chicken outlet KS Tubun, lalu hubungi kami lewat WhatsApp atau kunjungi langsung outletnya."
   },
   "category_order": [
-    "Menu Baru",
     "Paket Promo",
     "Paket Catering",
     "Paket Segar",
@@ -36,7 +35,8 @@
     "Paket Geprek Matah",
     "Paket Geprek Terasi",
     "Paket Hot Cheesy",
-    "Minuman"
+    "Minuman",
+    "Menu Baru"
   ],
   "menus": [
     {
