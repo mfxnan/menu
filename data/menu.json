@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T02:23:54.794Z",
+  "updated_at": "2026-12-06T11:35:00.000Z",
   "outlet": {
     "name": "ROCKET CHICKEN",
     "branch": "Outlet KS Tubun - Rejasari - Purwokerto",
@@ -115,49 +115,49 @@
       "id": "95c35f59-9c74-475a-ac74-fddb44b44087",
       "name": "Murmer 1",
       "category": "Paket Promo",
-      "description": "Single chicken steak",
+      "description": "Single chicken steak (+Rp1.000 untuk Take Away)",
       "price": 12000,
       "image_url": "img/murmer1.webp",
       "search_terms": "chicken steak ayam murmer 1 single promo",
       "active": true,
       "sort_order": 5,
-      "updated_at": "2026-10-17T10:27:57.776+00:00"
+      "updated_at": "2026-12-06T11:35:00.000Z"
     },
     {
       "id": "4a8c4e09-d0c9-4054-934d-6e8045c32b00",
       "name": "Murmer 2",
       "category": "Paket Promo",
-      "description": "Double chicken steak",
+      "description": "Double chicken steak (+Rp1.000 untuk Take Away)",
       "price": 18000,
       "image_url": "img/murmer2.webp",
       "search_terms": "chicken steak ayam murmer 2 double promo",
       "active": true,
       "sort_order": 6,
-      "updated_at": "2026-10-17T10:40:43.381+00:00"
+      "updated_at": "2026-12-06T11:35:00.000Z"
     },
     {
       "id": "73b59420-497a-4e9b-bbf9-681fa4606c18",
       "name": "Murmer 3",
       "category": "Paket Promo",
-      "description": "Single chicken steak + nasi + es teh",
+      "description": "Single chicken steak + nasi + es teh (+Rp1.000 untuk Take Away, es teh diganti S-Tee/teh kotak)",
       "price": 15000,
       "image_url": "img/murmer3.webp",
-      "search_terms": "chicken steak ayam murmer 3 single nasi es teh promo",
+      "search_terms": "chicken steak ayam murmer 3 single nasi es teh stee teh kotak promo",
       "active": true,
       "sort_order": 7,
-      "updated_at": "2026-10-17T10:40:57.402+00:00"
+      "updated_at": "2026-12-06T11:35:00.000Z"
     },
     {
       "id": "22ae564a-5429-47ab-b117-ec7413d5a275",
       "name": "Murmer 4",
       "category": "Paket Promo",
-      "description": "Double chicken steak + es teh",
+      "description": "Double chicken steak + es teh (+Rp1.000 untuk Take Away, es teh diganti S-Tee/teh kotak)",
       "price": 20000,
       "image_url": "img/murmer4.webp",
-      "search_terms": "chicken steak ayam murmer 4 double es teh promo",
+      "search_terms": "chicken steak ayam murmer 4 double es teh stee teh kotak promo",
       "active": true,
       "sort_order": 8,
-      "updated_at": "2026-10-17T10:41:12.506+00:00"
+      "updated_at": "2026-12-06T11:35:00.000Z"
     },
     {
       "id": "f3147774-ca9a-473e-ab63-f95bec539f0c",
