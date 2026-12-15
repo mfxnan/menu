@@ -4,5 +4,6 @@
 worker.js
 wrangler.jsonc
 scripts
+docs
 README.md
 LICENSE
